@@ -30,6 +30,8 @@ target-version = "py313"
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]
+# Content is declared as classes whose attributes are dict literals (category palettes).
+ignore = ["RUF012"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

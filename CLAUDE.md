@@ -2,12 +2,13 @@
 
 A party game for the Christmas party: guests scan a QR code on the TV, answer questions about
 an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
-inside each one. Status: project skeleton only, nothing of the game built yet.
+inside each one. Status: R1 in progress (model and content built; server and pages next).
 
-## Plans
+## Specs and plans
 
-- Plans and design notes live in `.plans/`. Read `.plans/IDEA.md` first: it holds the game
-  design, the architecture sketch and the **open questions**.
+- **`SPECS.md`** (committed) is the agreed behaviour of the game. Read it first; build what
+  it says. Change it only with the user's agreement, and record why in `.session/`.
+- Design notes live in `.plans/` (gitignored). `.plans/IDEA.md` holds the original idea.
 - Don't build features that depend on an open question without asking which way it was
   decided.
 - New plans go in `.plans/` too, not in the project root. When there is a release plan, it is
@@ -33,7 +34,11 @@ inside each one. Status: project skeleton only, nothing of the game built yet.
 - `master` always works: `ruff`, `mypy` and `pytest` green before every merge.
   GitHub Actions (`.github/workflows/checks.yml`) runs the same checks on every pull request
   to `master` and every push to it.
-- Commit, push or open a pull request only when the user asks.
+- Claude may branch, commit, push, open pull requests and merge them on its own
+  (`.session/0002-specs.md` §7), as a bot: commit with
+  `git -c user.name="quiz-bot (Claude)" -c user.email=quiz-bot@users.noreply.github.com commit`,
+  pull request titles start with `[bot]` and carry the `bot` label. No `Co-Authored-By` line.
+  Run the full `ruff` / `mypy` / `pytest` locally before every push.
 
 ## Keeping this file current
 
@@ -67,7 +72,18 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
   the WebSocket when the screen locks: pages reconnect and the server resends the whole
   state on connect.
 
-None of these folders exists yet; the planned shape is in `.plans/IDEA.md`.
+Built so far:
+
+- `model/`: `Category`, `Question` (declarative bases with `describe()` for the pages),
+  `Answer` (text, points per category, image), `Player` (name, token, answers),
+  `Scoreboard` (scores, ratings, assignment with the tie rule, ranks → `Results` of
+  `PlayerResult`), `Slide` (one reveal screen), `QuizError` (Italian message for the user),
+  `types.py` (`Phase`, `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
+  `start`, `answer`, `advance` (the host's **Avanti** for every phase), `new_game`, and
+  reads `counts`, `missing`, `revealed`, `report` (the results file).
+- `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
+  `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
+  SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests
 
@@ -81,7 +97,9 @@ None of these folders exists yet; the planned shape is in `.plans/IDEA.md`.
 - Endless loops and CLI `main()`s are not unit-tested. Async code uses
   `IsolatedAsyncioTestCase`. Model tests pass `now` as plain numbers; services take a fake
   clock. Fakes sit next to their tests; controllers are tested with FastAPI's `TestClient`.
-- `tests/` is empty for now, so `mypy` and `pytest` fail until the first test exists.
+- Test helpers are imported by bare module name (`from sample_quiz import ...`), as pytest
+  puts the test folder on the path; give them unique names. `tests/model/sample_quiz.py`
+  is a small quiz (3 categories, 2 questions) for the model tests.
 
 ## Running
 
