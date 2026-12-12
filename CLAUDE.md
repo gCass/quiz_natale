@@ -2,7 +2,7 @@
 
 A party game for the Christmas party: guests scan a QR code on the TV, answer questions about
 an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
-inside each one. Status: R1 in progress (model and content built; server and pages next).
+inside each one. Status: R1 in progress (model, content and server built; pages next).
 
 ## Specs and plans
 
@@ -81,6 +81,16 @@ Built so far:
   `types.py` (`Phase`, `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
   `start`, `answer`, `advance` (the host's **Avanti** for every phase), `new_game`, and
   reads `counts`, `missing`, `revealed`, `report` (the results file).
+- `services/`: `Hub` (TV sockets with their host flag, player pages by token; a newer page
+  of the same player closes the older with code 4000; `send` ignores closed sockets),
+  `Game` (applies host commands `advance` / `remove` / `new_game` and phone messages
+  `hello` / `join` / `answer` to the `Quiz`, then `push()`es the whole state: `view_state`
+  to every TV, `player_state` to every page; writes `results/<YYYYmmdd-HHMMSS>.json` when
+  the results are computed). `Socket` is the protocol both use.
+- `controllers/`: `app.py` (`create_app(results_dir, public_url, host_addresses)`, pages at
+  `/` and `/play`, `/static`, `/qr.svg` with `segno`, `lan_ip()`, `quiz-server`'s `main()`),
+  `view_socket.py` (`/ws/view`; host = client address in `host_addresses`, default
+  localhost), `play_socket.py` (`/ws/play`).
 - `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
   `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
   SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
@@ -99,12 +109,14 @@ Built so far:
   clock. Fakes sit next to their tests; controllers are tested with FastAPI's `TestClient`.
 - Test helpers are imported by bare module name (`from sample_quiz import ...`), as pytest
   puts the test folder on the path; give them unique names. `tests/model/sample_quiz.py`
-  is a small quiz (3 categories, 2 questions) for the model tests.
+  is a small quiz (3 categories, 2 questions) for the model tests;
+  `tests/services/fake_socket.py` records what the server sends. Controller tests use
+  FastAPI's `TestClient` (needs `httpx2`), which connects as `"testclient"`.
 
 ## Running
 
 ```
-uv run quiz-server                    # not yet: [project.scripts] comes with the first server code
+uv run quiz-server                    # --host 0.0.0.0 --port 8765 --public-url --results-dir results
 uv run pytest
 uv run ruff check . && uv run ruff format --check .   # line length 100, rules I/UP/B
 uv run mypy                           # strict, on src/ and tests/
