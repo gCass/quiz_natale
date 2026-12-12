@@ -2,7 +2,7 @@
 
 A party game for the Christmas party: guests scan a QR code on the TV, answer questions about
 an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
-inside each one. Status: R1 in progress (model, content and server built; pages next).
+inside each one. Status: R1 built (model, content, server, pages, simulation).
 
 ## Specs and plans
 
@@ -91,6 +91,15 @@ Built so far:
   `/` and `/play`, `/static`, `/qr.svg` with `segno`, `lan_ip()`, `quiz-server`'s `main()`),
   `view_socket.py` (`/ws/view`; host = client address in `host_addresses`, default
   localhost), `play_socket.py` (`/ws/play`).
+- `static/`: `viewer.html` (TV: lobby with QR and player chips, question with answer bars
+  when closed, reveal slides, summary; host buttons and Space / → only when `host`),
+  `player.html` (name, waiting, answers as buttons or image tiles, card; token and name in
+  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `radar`, `playerCard`,
+  `connect` with 2 s reconnect, stop on close code 4000) and `style.css`; the
+  DotGothic16 font (OFL) in `static/fonts/`.
+- `simulate.py` (root): plays a full game against a running server with N fake phones and
+  checks the results file; `--stop-at <phase>` leaves the game in a phase to look at the
+  pages. Run it on the host, as host commands count only from localhost.
 - `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
   `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
   SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
@@ -119,7 +128,8 @@ Built so far:
 uv run quiz-server                    # --host 0.0.0.0 --port 8765 --public-url --results-dir results
 uv run pytest
 uv run ruff check . && uv run ruff format --check .   # line length 100, rules I/UP/B
-uv run mypy                           # strict, on src/ and tests/
+uv run mypy                           # strict, on src/, tests/ and simulate.py
+uv run python simulate.py --players 12   # with the server running
 ```
 
 Results will be saved under `results/` (gitignored).

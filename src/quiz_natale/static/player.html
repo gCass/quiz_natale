@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>Quiz di Natale</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { font-size: 17px; }
+  header { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; border-bottom: 2px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  header .me { margin-left: auto; font-family: var(--dot); color: var(--muted); }
+  main { padding: 1.2rem 1rem 3rem; max-width: 34rem; margin: 0 auto; }
+  .center { text-align: center; padding-top: 2rem; }
+  .center h2 { font-size: 1.6rem; margin: 0.6rem 0; }
+  .big-sun { width: 3rem; height: 3rem; margin: 0 auto; }
+  form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
+  input {
+    font: inherit; font-size: 1.3rem; padding: 0.7rem 0.8rem;
+    border: var(--pixel) solid var(--ink); background: var(--card); color: var(--ink);
+  }
+  form button { font-size: 1.3rem; padding: 0.8rem; }
+  .qhead { color: var(--muted); font-family: var(--dot); }
+  .qtext { font-family: var(--dot); font-size: 1.45rem; line-height: 1.3; margin: 0.4rem 0 1rem; }
+  .qimage { width: 9rem; height: 9rem; display: block; margin: 0 auto 1rem; }
+  .choices { display: grid; gap: 0.8rem; }
+  .choices.tiles { grid-template-columns: 1fr 1fr; }
+  .choice {
+    display: flex; align-items: center; gap: 0.8rem; width: 100%; text-align: left;
+    font-family: var(--body); font-size: 1.1rem; padding: 0.9rem 1rem; min-height: 3.6rem;
+  }
+  .tiles .choice { flex-direction: column; text-align: center; justify-content: center; }
+  .choice img { width: 4.5rem; height: 4.5rem; }
+  .choice .letter { font-family: var(--dot); color: var(--red); font-size: 1.3rem; }
+  .choice.picked { background: var(--red); color: #fff; }
+  .choice.picked .letter { color: #fff; }
+  .note { color: var(--muted); text-align: center; margin-top: 1rem; font-size: 0.95rem; }
+  .card { font-size: 1rem; margin-top: 0.5rem; }
+  .banner { background: var(--ink); color: var(--paper); text-align: center; padding: 0.4rem; font-family: var(--dot); font-size: 0.9rem; }
+  .banner[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="banner" id="banner" hidden>Riconnessione…</div>
+<header>
+  <span class="sun"></span>
+  <h1>Quiz di Natale</h1>
+  <span class="me" id="me"></span>
+</header>
+<main id="main"></main>
+<script src="/static/common.js"></script>
+<script>
+const TOKEN = "quiz_natale_token";
+const NAME = "quiz_natale_name";
+let state = null;
+let replaced = false;
+let notice = "";
+
+const conn = connect("/ws/play", {
+  onOpen: (send) => send({ type: "hello", token: localStorage.getItem(TOKEN) }),
+  onMessage: (message) => {
+    if (message.type === "error") return toast(message.message);
+    if (message.type === "joined") return localStorage.setItem(TOKEN, message.token);
+    if (message.type === "removed") {
+      localStorage.removeItem(TOKEN);
+      notice = "L'host ti ha tolto dalla partita: puoi rientrare con un altro nome.";
+      return;
+    }
+    if (message.type !== "player_state") return;
+    if (message.forget) localStorage.removeItem(TOKEN);
+    if (message.me) notice = "";
+    state = message;
+    draw();
+  },
+  onStatus: (up) => (document.getElementById("banner").hidden = up || replaced),
+  onReplaced: () => {
+    replaced = true;
+    draw();
+  },
+});
+
+function draw() {
+  const main = document.getElementById("main");
+  document.getElementById("me").textContent = state && state.me ? state.me.name : "";
+  if (replaced) return main.replaceChildren(replacedView());
+  if (!state) return;
+  main.replaceChildren(view());
+}
+
+function view() {
+  if (!state.me) return state.can_join ? nameView() : message("La partita è finita", "Aspetta la prossima: l'host ne può iniziare una nuova.");
+  if (state.phase === "lobby") return message(`Ciao ${state.me.name}!`, "Sei a bordo. Aspetta che l'host faccia partire il viaggio.");
+  if (state.phase === "open" || state.phase === "closed") return questionView();
+  if (state.card) return el("div", {}, el("p", { class: "note", style: "margin-top: 0" }, "La tua carta di viaggio"), playerCard(state.card, state.categories));
+  return message("Guarda la TV", "Tra poco tocca a te.");
+}
+
+function message(title, text) {
+  return el("div", { class: "center" }, el("div", { class: "sun big-sun" }), el("h2", {}, title), el("p", { class: "muted" }, text));
+}
+
+function nameView() {
+  const input = el("input", {
+    name: "name",
+    maxlength: "20",
+    autocomplete: "nickname",
+    placeholder: "Il tuo nome",
+    value: localStorage.getItem(NAME) || "",
+    required: true,
+  });
+  const form = el(
+    "form",
+    {
+      onsubmit: (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+        localStorage.setItem(NAME, name);
+        conn.send({ type: "join", name });
+      },
+    },
+    input,
+    el("button", { class: "primary", type: "submit" }, "Entra"),
+  );
+  return el(
+    "div",
+    { class: "center" },
+    el("div", { class: "sun big-sun" }),
+    el("h2", {}, "Si parte per il Giappone!"),
+    el("p", { class: "muted" }, "Come ti chiami?"),
+    notice ? el("p", { class: "note" }, notice) : null,
+    form,
+  );
+}
+
+function questionView() {
+  const q = state.question;
+  const open = state.phase === "open";
+  const tiles = q.answers.every((a) => a.image);
+  const choices = q.answers.map((a, i) =>
+    el(
+      "button",
+      {
+        class: `choice ${state.my_answer === i ? "picked" : ""}`,
+        disabled: !open && state.my_answer !== i,
+        onclick: () => open && conn.send({ type: "answer", question: q.index, answer: i }),
+      },
+      a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: "pixel" }) : el("span", { class: "letter" }, "ABCD"[i]),
+      el("span", {}, a.text),
+    ),
+  );
+  const note = open
+    ? state.my_answer === null
+      ? "Scegli una risposta."
+      : "Risposta inviata: puoi cambiarla finché la domanda è aperta."
+    : state.my_answer === null
+      ? "Domanda chiusa: questa l'hai saltata. Guarda la TV."
+      : "Domanda chiusa. Guarda la TV.";
+  return el(
+    "div",
+    {},
+    el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`),
+    el("div", { class: "qtext" }, q.text),
+    q.image ? el("img", { src: `/static/img/${q.image}`, alt: "", class: "qimage pixel" }) : null,
+    el("div", { class: `choices ${tiles ? "tiles" : ""}` }, choices),
+    el("p", { class: "note" }, note),
+  );
+}
+
+function replacedView() {
+  return el(
+    "div",
+    { class: "center" },
+    el("h2", {}, "Aperta altrove"),
+    el("p", { class: "muted" }, "Il gioco è aperto in un'altra scheda o su un altro telefono."),
+    el("button", { class: "primary", onclick: () => { replaced = false; draw(); conn.reopen(); } }, "Gioca qui"),
+  );
+}
+</script>
+</body>
+</html>
