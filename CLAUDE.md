@@ -4,10 +4,11 @@ A party game for the Christmas party: guests scan a QR code on the TV, answer qu
 an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
 inside each one. Status: project skeleton only, nothing of the game built yet.
 
-## Plans
+## Specs and plans
 
-- Plans and design notes live in `.plans/`. Read `.plans/IDEA.md` first: it holds the game
-  design, the architecture sketch and the **open questions**.
+- **`SPECS.md`** (committed) is the agreed behaviour of the game. Read it first; build what
+  it says. Change it only with the user's agreement, and record why in `.session/`.
+- Design notes live in `.plans/` (gitignored). `.plans/IDEA.md` holds the original idea.
 - Don't build features that depend on an open question without asking which way it was
   decided.
 - New plans go in `.plans/` too, not in the project root. When there is a release plan, it is
@@ -33,7 +34,11 @@ inside each one. Status: project skeleton only, nothing of the game built yet.
 - `master` always works: `ruff`, `mypy` and `pytest` green before every merge.
   GitHub Actions (`.github/workflows/checks.yml`) runs the same checks on every pull request
   to `master` and every push to it.
-- Commit, push or open a pull request only when the user asks.
+- Claude may branch, commit, push, open pull requests and merge them on its own
+  (`.session/0002-specs.md` §7), as a bot: commit with
+  `git -c user.name="quiz-bot (Claude)" -c user.email=quiz-bot@users.noreply.github.com commit`,
+  pull request titles start with `[bot]` and carry the `bot` label. No `Co-Authored-By` line.
+  Run the full `ruff` / `mypy` / `pytest` locally before every push.
 
 ## Keeping this file current
 
