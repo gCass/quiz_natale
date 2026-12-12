@@ -17,6 +17,13 @@ class TestApp(unittest.TestCase):
     def tearDown(self) -> None:
         self.dir.cleanup()
 
+    def test_create_app_serves_the_pages(self) -> None:
+        for path, marker in {"/": b"/ws/view", "/play": b"/ws/play"}.items():
+            with self.subTest(path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(marker, response.content)
+
     def test_create_app_serves_the_qr_code(self) -> None:
         response = self.client.get("/qr.svg")
         self.assertEqual(response.status_code, 200)
