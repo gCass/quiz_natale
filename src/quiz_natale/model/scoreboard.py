@@ -1,4 +1,5 @@
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 
 from quiz_natale.model.category import Category
 from quiz_natale.model.player_result import PlayerResult
@@ -35,38 +36,48 @@ class Scoreboard:
                 totals[name] += _points(answer.points, name)
         return totals
 
-    def results(self, answers: Mapping[str, Mapping[int, int]]) -> Results:
-        """Everyone's result. `answers` maps each player name to their answers."""
+    def shares(self, scores: Mapping[str, int]) -> dict[str, Fraction]:
+        """Each score as an exact share of what the category can reach (0 when it can't)."""
         maxima = self.max_scores()
+        return {
+            name: Fraction(score, maxima[name]) if maxima[name] else Fraction(0)
+            for name, score in scores.items()
+        }
+
+    def results(self, answers: Mapping[str, Mapping[int, int]]) -> Results:
+        """Everyone's result. `answers` maps each player name to their answers.
+
+        Assignment and ranking use the share of the maximum (the rating before rounding),
+        so the category on a card is always the highest axis of its radar (0003 §1).
+        """
         scores = {player: self.scores(given) for player, given in answers.items()}
-        members = self._assign(scores)
+        shares = {player: self.shares(score) for player, score in scores.items()}
+        members = self._assign(shares)
         players: dict[str, PlayerResult] = {}
         for category, names in members.items():
             names.sort(
-                key=lambda p: (-scores[p][category], -_gap(scores[p], category), p.casefold())
+                key=lambda p: (-shares[p][category], -_gap(shares[p], category), p.casefold())
             )
             for rank, player in enumerate(names, start=1):
+                ratings = {name: round(100 * share) for name, share in shares[player].items()}
                 players[player] = PlayerResult(
                     name=player,
                     scores=scores[player],
-                    ratings={
-                        name: round(100 * score / maxima[name]) if maxima[name] else 0
-                        for name, score in scores[player].items()
-                    },
+                    ratings=ratings,
                     category=category,
                     rank=rank,
                     members=len(names),
-                    gap=_gap(scores[player], category),
+                    gap=_gap(ratings, category),
                 )
         return Results(players=players, categories=members)
 
-    def _assign(self, scores: Mapping[str, Mapping[str, int]]) -> dict[str, list[str]]:
+    def _assign(self, shares: Mapping[str, Mapping[str, Fraction]]) -> dict[str, list[str]]:
         """Clear winners first, then tied players by name, to the least crowded tied
         category, then to the one declared first."""
         members: dict[str, list[str]] = {name: [] for name in self.names}
         best = {
-            player: [name for name in self.names if score[name] == max(score.values())]
-            for player, score in scores.items()
+            player: [name for name in self.names if share[name] == max(share.values())]
+            for player, share in shares.items()
         }
         for player, tops in best.items():
             if len(tops) == 1:
@@ -81,7 +92,7 @@ def _points(points: Mapping[type[Category], int], name: str) -> int:
     return next((value for category, value in points.items() if category.name == name), 0)
 
 
-def _gap(scores: Mapping[str, int], category: str) -> int:
-    """How far the player's score in `category` is above their best other category."""
-    others = [score for name, score in scores.items() if name != category]
-    return scores[category] - max(others) if others else scores[category]
+def _gap[T: (int, Fraction)](values: Mapping[str, T], category: str) -> T:
+    """How far the player's value in `category` is above their best other category."""
+    others = [value for name, value in values.items() if name != category]
+    return values[category] - max(others) if others else values[category]

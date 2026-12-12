@@ -76,8 +76,9 @@ Built so far:
 
 - `model/`: `Category`, `Question` (declarative bases with `describe()` for the pages),
   `Answer` (text, points per category, image), `Player` (name, token, answers),
-  `Scoreboard` (scores, ratings, assignment with the tie rule, ranks → `Results` of
-  `PlayerResult`), `Slide` (one reveal screen), `QuizError` (Italian message for the user),
+  `Scoreboard` (scores, exact `shares` of each category's maximum; assignment and ranks
+  compare shares, i.e. ratings before rounding, with the tie rule → `Results` of
+  `PlayerResult`, gap in rating points; `.session/0003-r1-build.md` §1), `Slide` (one reveal screen), `QuizError` (Italian message for the user),
   `types.py` (`Phase`, `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
   `start`, `answer`, `advance` (the host's **Avanti** for every phase), `new_game`, and
   reads `counts`, `missing`, `revealed`, `report` (the results file).
@@ -94,7 +95,7 @@ Built so far:
 - `static/`: `viewer.html` (TV: lobby with QR and player chips, question with answer bars
   when closed, reveal slides, summary; host buttons and Space / → only when `host`),
   `player.html` (name, waiting, answers as buttons or image tiles, card; token and name in
-  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `radar`, `playerCard`,
+  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `TRAVELLER` lobby avatar, `radar`, `playerCard`,
   `connect` with 2 s reconnect, stop on close code 4000) and `style.css`; the
   DotGothic16 font (OFL) in `static/fonts/`.
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).

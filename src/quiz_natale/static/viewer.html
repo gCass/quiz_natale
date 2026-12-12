@@ -148,6 +148,7 @@ function lobbyView() {
     el(
       "span",
       { class: `chip ${p.connected ? "" : "away"}` },
+      avatar(TRAVELLER, 28),
       el("span", { class: "dot" }),
       p.name,
       state.host ? el("button", { title: "Togli", onclick: () => command("remove", { name: p.name }) }, "×") : null,

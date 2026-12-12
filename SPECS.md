@@ -1,7 +1,7 @@
 # Quiz di Natale — specs
 
 _Agreed 2026-12-12. Decisions: `.session/0001-game-design-and-setup.md`,
-`.session/0002-specs.md`._
+`.session/0002-specs.md`, `.session/0003-r1-build.md`._
 
 A party game. Guests scan a QR code on the TV and play from their phone's browser. The quiz
 is about an imaginary trip to Japan. There are no right or wrong answers: every answer gives
@@ -21,8 +21,8 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 
 ## 2. Phases
 
-1. **Lobby**: QR code, join URL, the players who joined (with their avatar placeholder and a
-   remove button for the host). Host: **Start** (needs at least 1 player).
+1. **Lobby**: QR code, join URL, the players who joined (with a pixel-art traveller as avatar
+   placeholder and a remove button for the host). Host: **Start** (needs at least 1 player).
 2. **Question open**: the question (text, optional image) and its 2–4 answers (text,
    optional image) on the TV and on the phones. The TV shows "N/M hanno risposto" and the
    names of who has not answered yet. A player can change their answer while the question
@@ -78,11 +78,13 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 - **Score** of a player in a category: sum of the points of their answers.
 - **Rating** in a category: `round(100 × score / max)`, where `max` is the sum over all
   questions of the highest points that category can get from one answer (0 if `max` is 0).
-- **Assignment**: the category with the highest score. Ties: first every player with a
-  single best category; then tied players in name order (ignoring case), each to the tied
-  category with the fewest members so far; if still tied, the one declared first.
-- **Ranking inside a category**: score in that category (high first), then the gap to the
-  player's best other category (high first), then name.
+- **Assignment**: the category with the highest **rating**, compared exactly (before
+  rounding), so a card's category is always the highest axis of its radar (`.session/0003`
+  §1). Ties: first every player with a single best category; then tied players in name order
+  (ignoring case), each to the tied category with the fewest members so far; if still tied,
+  the one declared first.
+- **Ranking inside a category**: rating in that category (high first), then the gap to the
+  player's best other rating (high first), then name. The gap shown is in rating points.
 - **Player card**: avatar of the category, player name, category, big number = rating in
   their own category, radar chart with one axis per category (ratings 0–100), the rating
   per category as a list, rank "#2 di 5".
