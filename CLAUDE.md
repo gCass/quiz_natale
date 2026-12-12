@@ -97,6 +97,7 @@ Built so far:
   `localStorage`), shared `common.js` (`el`, pixel `avatar`, `radar`, `playerCard`,
   `connect` with 2 s reconnect, stop on close code 4000) and `style.css`; the
   DotGothic16 font (OFL) in `static/fonts/`.
+- `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
   checks the results file; `--stop-at <phase>` leaves the game in a phase to look at the
   pages. Run it on the host, as host commands count only from localhost.
