@@ -155,7 +155,12 @@ class Game:
 
     def _save(self) -> None:
         self.results_dir.mkdir(parents=True, exist_ok=True)
-        path = self.results_dir / f"{self.clock():%Y%m%d-%H%M%S}.json"
+        stamp = f"{self.clock():%Y%m%d-%H%M%S}"
+        path = self.results_dir / f"{stamp}.json"
+        copy = 2
+        while path.exists():  # two games ended in the same second: keep both
+            path = self.results_dir / f"{stamp}-{copy}.json"
+            copy += 1
         path.write_text(json.dumps(self.quiz.report(), ensure_ascii=False, indent=2) + "\n")
         self.results_file = path
 
@@ -215,7 +220,7 @@ class Game:
             "question": self._question() if answering else None,
             "my_answer": None,
             "card": None,
-            "categories": [c.describe() for c in quiz.categories],
+            "categories": None,
         }
         if player is None:
             return state
@@ -223,6 +228,7 @@ class Game:
         state["my_answer"] = player.answers.get(quiz.question) if answering else None
         if quiz.revealed(player.name):
             state["card"] = self._card(player.name)
+            state["categories"] = [c.describe() for c in quiz.categories]  # to draw the card
         return state
 
     def _question(self) -> dict[str, Any]:

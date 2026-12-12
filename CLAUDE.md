@@ -67,8 +67,9 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
   they need it and return what to send.
 - `content/`: data edited by hand: categories, questions and answers as declarative
   classes.
-- `static/`: pages in plain HTML/JS, no build step, system font only (the network may have
-  no internet). Text from players is set with `textContent`, never `innerHTML`. Phones drop
+- `static/`: pages in plain HTML/JS, no build step, no external resources (the network may
+  have no internet): system font plus the bundled pixel font. Text from players is set
+  with `textContent`, never `innerHTML`. Phones drop
   the WebSocket when the screen locks: pages reconnect and the server resends the whole
   state on connect.
 
@@ -78,16 +79,20 @@ Built so far:
   `Answer` (text, points per category, image), `Player` (name, token, answers),
   `Scoreboard` (scores, exact `shares` of each category's maximum; assignment and ranks
   compare shares, i.e. ratings before rounding, with the tie rule → `Results` of
-  `PlayerResult`, gap in rating points; `.session/0003-r1-build.md` §1), `Slide` (one reveal screen), `QuizError` (Italian message for the user),
-  `types.py` (`Phase`, `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
+  `PlayerResult`, gap in rating points; `.session/0003-r1-build.md` §1), `Slide` (one
+  reveal screen), `QuizError` (Italian message for the user), `types.py` (`Phase`,
+  `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
   `start`, `answer`, `advance` (the host's **Avanti** for every phase), `new_game`, and
   reads `counts`, `missing`, `revealed`, `report` (the results file).
 - `services/`: `Hub` (TV sockets with their host flag, player pages by token; a newer page
-  of the same player closes the older with code 4000; `send` ignores closed sockets),
+  of the same player closes the older with code 4000; `send` ignores closed sockets and
+  closes a page whose send takes over `SEND_TIMEOUT` = 2 s with code 4001,
+  `.session/0004-stalled-phones.md`),
   `Game` (applies host commands `advance` / `remove` / `new_game` and phone messages
   `hello` / `join` / `answer` to the `Quiz`, then `push()`es the whole state: `view_state`
   to every TV, `player_state` to every page; writes `results/<YYYYmmdd-HHMMSS>.json` when
-  the results are computed). `Socket` is the protocol both use.
+  the results are computed, `-2`, `-3` … if the name exists). Phones get `categories`
+  only with their card. `Socket` is the protocol both use.
 - `controllers/`: `app.py` (`create_app(results_dir, public_url, host_addresses)`, pages at
   `/` and `/play`, `/static`, `/qr.svg` with `segno`, `lan_ip()`, `quiz-server`'s `main()`),
   `view_socket.py` (`/ws/view`; host = client address in `host_addresses`, default
@@ -95,13 +100,16 @@ Built so far:
 - `static/`: `viewer.html` (TV: lobby with QR and player chips, question with answer bars
   when closed, reveal slides, summary; host buttons and Space / → only when `host`),
   `player.html` (name, waiting, answers as buttons or image tiles, card; token and name in
-  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `TRAVELLER` lobby avatar, `radar`, `playerCard`,
-  `connect` with 2 s reconnect, stop on close code 4000) and `style.css`; the
+  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `TRAVELLER` lobby avatar,
+  `radar`, `playerCard`, `connect` with 2 s reconnect, stop on close code 4000) and
+  `style.css`; the
   DotGothic16 font (OFL) in `static/fonts/`.
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
-  checks the results file; `--stop-at <phase>` leaves the game in a phase to look at the
-  pages. Run it on the host, as host commands count only from localhost.
+  checks the results file and every phone's card; each fake screen is read by its own task
+  (`Screen`). `--stop-at <phase>` leaves the game in a phase to look at the pages;
+  `--lazy N` adds phones that never read. Run it on the host, as host commands count only
+  from localhost.
 - `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
   `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
   SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
@@ -121,13 +129,14 @@ Built so far:
 - Test helpers are imported by bare module name (`from sample_quiz import ...`), as pytest
   puts the test folder on the path; give them unique names. `tests/model/sample_quiz.py`
   is a small quiz (3 categories, 2 questions) for the model tests;
-  `tests/services/fake_socket.py` records what the server sends. Controller tests use
+  `tests/services/fake_socket.py` records what the server sends (`broken` / `stalled`
+  for a closed socket or one that never finishes a send). Controller tests use
   FastAPI's `TestClient` (needs `httpx2`), which connects as `"testclient"`.
 
 ## Running
 
 ```
-uv run quiz-server                    # --host 0.0.0.0 --port 8765 --public-url --results-dir results
+uv run quiz-server   # --host 0.0.0.0 --port 8765 --public-url --results-dir results
 uv run pytest
 uv run ruff check . && uv run ruff format --check .   # line length 100, rules I/UP/B
 uv run mypy                           # strict, on src/, tests/ and simulate.py
