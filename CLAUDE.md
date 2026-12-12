@@ -1,0 +1,95 @@
+# Quiz di Natale
+
+A party game for the Christmas party: guests scan a QR code on the TV, answer questions about
+an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
+inside each one. Status: project skeleton only, nothing of the game built yet.
+
+## Plans
+
+- Plans and design notes live in `.plans/`. Read `.plans/IDEA.md` first: it holds the game
+  design, the architecture sketch and the **open questions**.
+- Don't build features that depend on an open question without asking which way it was
+  decided.
+- New plans go in `.plans/` too, not in the project root. When there is a release plan, it is
+  `.plans/RELEASE_PLAN.md`.
+
+## Decision records
+
+- Decisions are recorded as simple ADRs in `.session/`: for each decision, the problem,
+  what we decided and why.
+- One file groups several decisions: `.session/NNNN-short-title.md`, numbered in order.
+  When enough agreed decisions have piled up since the last file, suggest writing a new one;
+  don't write it without the user's go.
+- Record a decision only after the user agreed to it, not while it is still being discussed.
+- Never rewrite an accepted entry. If a decision changes, add a new entry that says which
+  one it supersedes, and mark the old one `superseded by NNNN §n`.
+
+## Git workflow
+
+- Trunk-based. The trunk is `master` (remote `origin`, GitHub). Never commit directly to it.
+- One short-lived branch per release step, or per sub-part when a step is big:
+  `r<release>/step-<n>-<short-name>`, e.g. `r1/step-3-scoring`.
+- Each branch goes into `master` through a pull request, squash-merged, then deleted.
+- `master` always works: `ruff`, `mypy` and `pytest` green before every merge.
+  GitHub Actions (`.github/workflows/checks.yml`) runs the same checks on every pull request
+  to `master` and every push to it.
+- Commit, push or open a pull request only when the user asks.
+
+## Keeping this file current
+
+- Update this file directly whenever a change makes it inaccurate (layout, commands,
+  architecture, conventions), and say so in one line.
+- A project hook (`.claude/hooks/claude_md_reminder.py`, wired in `.claude/settings.json`)
+  reminds Claude after every write to `.session/`, `.plans/`, `pyproject.toml` or `src/`.
+  When new top-level code folders are created, add them to its `WATCHED` list if they hold
+  things this file describes.
+- A second hook (`.claude/hooks/mypy_check.py`, same wiring) runs `uv run mypy` after every
+  write to a `.py` file and sends the errors back; fix them in the same turn.
+- `.claude/` and `.plans/` are gitignored, as in LLM Debate.
+
+## Code structure
+
+One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
+(`.session/0001-game-design-and-setup.md` §7). Same conventions as `../llm-debate`:
+
+- **One file per class, folders by role.** Files with no class are the exception (type
+  aliases, `content/` data modules, package `__init__.py` holding a union). Constants live
+  in the file of the class that uses them.
+- `controllers/`: network entry points only (FastAPI app, one file per WebSocket endpoint).
+- `services/`: state living in the server process, one instance each in `app.state`.
+  Never `await` between reading and changing state.
+- `model/`: business logic, pure: no network, clock or files. Event methods take `now` when
+  they need it and return what to send.
+- `content/`: data edited by hand: categories, questions and answers as declarative
+  classes.
+- `static/`: pages in plain HTML/JS, no build step, system font only (the network may have
+  no internet). Text from players is set with `textContent`, never `innerHTML`. Phones drop
+  the WebSocket when the screen locks: pages reconnect and the server resends the whole
+  state on connect.
+
+None of these folders exists yet; the planned shape is in `.plans/IDEA.md`.
+
+## Tests
+
+- `tests/` mirrors the source folders, one test file per source file with logic
+  (`model/quiz.py` → `tests/model/test_quiz.py`).
+- Written with `unittest`, run with `pytest`: one `TestCase` per file, named after the class
+  (`TestQuiz`) or, for function-only files, after the file. At least one
+  `test_<method>_<case>` per public method or function; `self.subTest` for repeated cases.
+- Data-only files are not tested beyond checks for hand-editing mistakes (e.g. every answer
+  gives points to known categories).
+- Endless loops and CLI `main()`s are not unit-tested. Async code uses
+  `IsolatedAsyncioTestCase`. Model tests pass `now` as plain numbers; services take a fake
+  clock. Fakes sit next to their tests; controllers are tested with FastAPI's `TestClient`.
+- `tests/` is empty for now, so `mypy` and `pytest` fail until the first test exists.
+
+## Running
+
+```
+uv run quiz-server                    # not yet: [project.scripts] comes with the first server code
+uv run pytest
+uv run ruff check . && uv run ruff format --check .   # line length 100, rules I/UP/B
+uv run mypy                           # strict, on src/ and tests/
+```
+
+Results will be saved under `results/` (gitignored).
