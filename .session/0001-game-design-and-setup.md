@@ -1,6 +1,6 @@
 # 0001 — Game design and project setup
 
-_Date: 2026-12-12 · Status: accepted_
+_Date: 2026-12-12 · Status: accepted (§2 "goes to the category with the highest score" and §4 superseded by 0003 §1)_
 
 Decisions taken while turning the LLM Debate `CLAUDE.md` into this project's.
 
@@ -17,6 +17,8 @@ claude.ai account, be invited and log in on their phone. With our own server the
 code and play, no login. Everyone is on the same Wi-Fi as the host.
 
 ## 2. Fixed categories, declared in code
+
+_Assignment rule superseded by 0003 §1._
 
 **Problem.** How players are grouped.
 
@@ -40,6 +42,8 @@ tie, the category declared first wins.
 does not depend on the order players joined.
 
 ## 4. Ranking inside a category
+
+_Superseded by 0003 §1._
 
 **Problem.** The host wants to know who belongs to a category most.
 

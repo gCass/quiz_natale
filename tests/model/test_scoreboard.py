@@ -1,7 +1,10 @@
 import unittest
+from fractions import Fraction
 
-from sample_quiz import CATEGORIES, QUESTIONS
+from sample_quiz import CATEGORIES, QUESTIONS, A, B, C
 
+from quiz_natale.model.answer import Answer
+from quiz_natale.model.question import Question
 from quiz_natale.model.scoreboard import Scoreboard
 
 
@@ -22,7 +25,7 @@ class TestScoreboard(unittest.TestCase):
         result = self.board.results({"Ann": {0: 0, 1: 0}}).players["Ann"]
         self.assertEqual(result.category, "A")
         self.assertEqual(result.ratings, {"A": 100, "B": 20, "C": 0})
-        self.assertEqual((result.rank, result.members, result.gap), (1, 1, 4))
+        self.assertEqual((result.rank, result.members, result.gap), (1, 1, 80))
 
     def test_results_ties_go_to_the_least_crowded_category(self) -> None:
         # Cat is clearly B; Amy and Bob tie between B and C and are placed by name.
@@ -50,3 +53,30 @@ class TestScoreboard(unittest.TestCase):
         self.assertEqual(results.categories["A"], ["top", "Ann", "zed", "low gap"])
         self.assertEqual([results.players[p].rank for p in ("top", "low gap")], [1, 4])
         self.assertEqual(results.players["zed"].members, 4)
+
+    def test_shares_are_exact_fractions_of_the_maximum(self) -> None:
+        self.assertEqual(
+            self.board.shares({"A": 5, "B": 1, "C": 0}),
+            {"A": Fraction(1), "B": Fraction(1, 5), "C": Fraction(0)},
+        )
+
+    def test_shares_zero_when_a_category_cannot_score(self) -> None:
+        board = Scoreboard((Uneven,), CATEGORIES)
+        self.assertEqual(board.shares({"A": 0, "B": 0, "C": 0})["C"], Fraction(0))
+
+    def test_results_assign_by_share_not_raw_points(self) -> None:
+        # A can reach 3, B only 1: 2 points in A (67%) lose to 1 point in B (100%).
+        results = Scoreboard((Uneven,), CATEGORIES).results({"Ann": {0: 1}})
+        player = results.players["Ann"]
+        self.assertEqual(player.scores, {"A": 2, "B": 1, "C": 0})
+        self.assertEqual(player.category, "B")
+        self.assertEqual(player.ratings, {"A": 67, "B": 100, "C": 0})
+        self.assertEqual(player.gap, 33)
+
+
+class Uneven(Question):
+    text = "uneven"
+    answers = (
+        Answer("all A", {A: 3, B: 0, C: 0}),
+        Answer("some of both", {A: 2, B: 1, C: 0}),
+    )

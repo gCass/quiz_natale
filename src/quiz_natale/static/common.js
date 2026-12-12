@@ -31,6 +31,24 @@ function colorOf(categories, name) {
   return COLORS[Math.max(index, 0) % COLORS.length];
 }
 
+/** Pixel-art traveller shown for players before they have a category. */
+const TRAVELLER = {
+  name: "?",
+  palette: { k: "#2b2522", y: "#d9a82e", w: "#fbf7ee", s: "#cfc7b8" },
+  avatar: [
+    "....kk....",
+    "..kkyykk..",
+    ".kyyyyyyk.",
+    "kkkkkkkkkk",
+    "...kwwk...",
+    "...kwwk...",
+    "..kkkkkk..",
+    ".kssssssk.",
+    ".kssssssk.",
+    ".kkkkkkkk.",
+  ],
+};
+
 function categoryOf(categories, name) {
   return categories.find((c) => c.name === name);
 }
