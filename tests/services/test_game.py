@@ -4,6 +4,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from fake_socket import FakeSocket
 
@@ -11,7 +12,7 @@ from quiz_natale.content.categories import CATEGORIES
 from quiz_natale.content.questions import QUESTIONS
 from quiz_natale.model.quiz import Quiz
 from quiz_natale.services.game import Game
-from quiz_natale.services.hub import REPLACED, Hub
+from quiz_natale.services.hub import REPLACED, STALLED, Hub
 
 
 class TestGame(unittest.IsolatedAsyncioTestCase):
@@ -102,6 +103,14 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["players"][0]["name"], "Ann")
         self.assertEqual(self.tv.last("view_state")["results_file"], str(path))
 
+    async def test_host_command_advance_keeps_results_of_the_same_second(self) -> None:
+        await self.play_to_the_end()
+        await self.host("new_game")
+        for _ in range(5):  # start, close and open the questions unanswered, then results
+            await self.host("advance")
+        names = sorted(p.name for p in Path(self.dir.name).iterdir())
+        self.assertEqual(names, ["20261220-213005-2.json", "20261220-213005.json"])
+
     async def test_host_command_new_game(self) -> None:
         await self.play_to_the_end()
         await self.host("new_game")
@@ -185,6 +194,17 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         self.game.hub.bind_page("tok0", FakeSocket(broken=True))
         await self.game.push()  # no exception
 
+    async def test_push_does_not_wait_for_a_stalled_page(self) -> None:
+        await self.game.add_viewer(self.tv, True)
+        ann = await self.join("Ann")
+        stalled = FakeSocket(stalled=True)
+        with mock.patch("quiz_natale.services.hub.SEND_TIMEOUT", 0.01):
+            await self.game.page_message(stalled, {"type": "join", "name": "Bob"})
+            await self.host("advance")
+        self.assertEqual(stalled.closed, STALLED)
+        self.assertEqual(ann.last("player_state")["phase"], "open")
+        self.assertEqual(self.tv.last("view_state")["phase"], "open")
+
     async def test_view_state_reveal_and_summary(self) -> None:
         await self.play_to_the_end()
         slide = self.tv.last("view_state")["slide"]
@@ -205,8 +225,10 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         page = await self.play_to_the_end()
         self.assertIsNone(page.last("player_state")["card"])
         self.assertFalse(page.last("player_state")["can_join"])
+        self.assertIsNone(page.last("player_state")["categories"])
         await self.host("advance")
         self.assertEqual(page.last("player_state")["card"]["name"], "Ann")
+        self.assertEqual(len(page.last("player_state")["categories"]), 4)
 
     async def test_player_state_before_joining(self) -> None:
         state = self.game.player_state(None)

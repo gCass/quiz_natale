@@ -1,9 +1,12 @@
+import asyncio
 from contextlib import suppress
 from typing import Any
 
 from quiz_natale.services.socket import Socket
 
 REPLACED = 4000  # close code for a player page another page of the same player replaced
+STALLED = 4001  # close code for a page that stopped reading (it reconnects by itself)
+SEND_TIMEOUT = 2.0  # seconds one send may take before the page counts as stalled
 
 
 class Hub:
@@ -50,11 +53,17 @@ class Hub:
 
     @staticmethod
     async def send(socket: Socket, message: dict[str, Any]) -> None:
-        """Send one message; a socket that already closed is ignored (its handler cleans up)."""
-        with suppress(Exception):  # any send error means the page is gone
-            await socket.send_json(message)
+        """Send one message. A socket that already closed is ignored (its handler cleans up);
+        one that stops reading is closed after `SEND_TIMEOUT`, so it cannot stall every
+        other screen (0004 §1)."""
+        try:
+            await asyncio.wait_for(socket.send_json(message), SEND_TIMEOUT)
+        except TimeoutError:
+            await Hub.close(socket, STALLED)
+        except Exception:  # noqa: BLE001, S110 - any other send error means the page is gone
+            pass
 
     @staticmethod
     async def close(socket: Socket, code: int) -> None:
         with suppress(Exception):
-            await socket.close(code)
+            await asyncio.wait_for(socket.close(code), SEND_TIMEOUT)

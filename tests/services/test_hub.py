@@ -1,8 +1,9 @@
 import unittest
+from unittest import mock
 
 from fake_socket import FakeSocket
 
-from quiz_natale.services.hub import Hub
+from quiz_natale.services.hub import STALLED, Hub
 
 
 class TestHub(unittest.IsolatedAsyncioTestCase):
@@ -55,6 +56,13 @@ class TestHub(unittest.IsolatedAsyncioTestCase):
         await Hub.send(self.a, {"type": "x"})
         await Hub.send(FakeSocket(broken=True), {"type": "x"})
         self.assertEqual(self.a.sent, [{"type": "x"}])
+
+    async def test_send_closes_a_stalled_socket(self) -> None:
+        stalled = FakeSocket(stalled=True)
+        with mock.patch("quiz_natale.services.hub.SEND_TIMEOUT", 0.01):
+            await Hub.send(stalled, {"type": "x"})
+        self.assertEqual(stalled.closed, STALLED)
+        self.assertEqual(stalled.sent, [])
 
     async def test_close_ignores_a_closed_socket(self) -> None:
         await Hub.close(self.a, 4000)
