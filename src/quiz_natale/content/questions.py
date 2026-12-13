@@ -32,7 +32,9 @@ class Atterraggio(Question):
 
 
 class DonQuijote(Question):
-    text = "Hai 5.000 yen da spendere al Don Quijote. Esci con…"
+    text = "Hai 5.000 yen da spendere al Don Quijote. Con cosa esci?"
+    image = "don-quijote.jpg"
+    caption = "Don Quijote: megastore aperto fino a notte fonda, dove si trova di tutto"
     answers = (
         Answer("Un sacchetto di statuette, una per ogni tipo", points(Collector=3)),
         Answer("Un kit di modellismo da montare in 40 ore", points(Otaku=3, Collector=1)),
@@ -47,13 +49,14 @@ class Stile(Question):
         Answer("Lento, silenzioso, contemplativo", points(Tea=3, Lucky=1)),
         Answer("Checklist alla mano: devo trovarli tutti", points(Collector=3, Otaku=1)),
         Answer("Solo posti visti negli anime", points(Otaku=3)),
-        Answer("Seguo chi sembra sapere dove va", points(Lost=2, Lucky=1)),
+        Answer("Seguo chi sembra sapere dove va", points(Lucky=2, Lost=1)),
     )
 
 
 class Monaco(Question):
-    text = "Un monaco ti offre una ciotola di tè. Tu…"
-    image = "matcha.svg"
+    text = "In un tempio, un monaco ti offre una ciotola di tè. Tu…"
+    image = "monaco.jpg"
+    caption = "Tempio Kiyomizu-dera, Kyoto: i monaci al grande campanile"
     answers = (
         Answer("Ne ammiro le imperfezioni per dieci minuti", points(Tea=3)),
         Answer("Chiedo se esiste anche nella versione dorata", points(Collector=3, Lost=1)),
@@ -70,7 +73,7 @@ class Karaoke(Question):
         Answer("Una ballata enka struggente", points(Tea=3)),
         Answer("La sigla di un cartone di quando eri piccolo", points(Collector=3, Otaku=1)),
         Answer("Un'opening che conosci solo tu, in giapponese", points(Otaku=3)),
-        Answer("Una canzone a caso, ma con tutto il cuore", points(Lost=3, Lucky=1)),
+        Answer("Una canzone a caso, ma con tutto il cuore", points(Lucky=3, Lost=1)),
     )
 
 
@@ -106,23 +109,14 @@ class Souvenir(Question):
         Answer("Un oggetto fatto a mano, unico, un po' storto", points(Tea=3)),
         Answer("Il pezzo raro che manca alla collezione", points(Collector=3, Otaku=1)),
         Answer("Il mio bellissimo nuovo BlackWarGreymon", points(Lost=3)),
-        Answer("Una foto di me davanti a qualcosa che non c'entra niente", points(Lost=3)),
-    )
-
-
-class Daruma(Question):
-    text = "Un daruma ti fissa con un occhio solo. Tu…"
-    answers = (
-        Answer("Gli dipingerò l'altro occhio quando realizzo il mio sogno", points(Lucky=3)),
-        Answer("Lo metto in vetrina accanto agli altri sei", points(Collector=2, Tea=1)),
-        Answer("Gli trovo un angolo zen sulla mensola", points(Tea=2, Lucky=1)),
-        Answer("Gli faccio l'occhiolino anch'io", points(Lost=3)),
+        Answer("Un portafortuna del tempio: un anno intero di fortuna garantita", points(Lucky=3)),
     )
 
 
 class Serata(Question):
     text = "Serata libera a Tokyo, nessun programma. Come finisce?"
-    image = "torii.svg"
+    image = "shibuya.jpg"
+    caption = "Shibuya, Tokyo: l'incrocio più affollato del mondo, e le notti più lunghe"
     answers = (
         Answer("Tre Strong Zero dal konbini e mi sveglio a Yokohama", points(Lost=3)),
         Answer("Sfido un dodicenne in sala giochi: perdo 4.000 yen e la dignità", points(Otaku=3)),
@@ -130,7 +124,11 @@ class Serata(Question):
             "Svuoto una fila di gashapon finché il commesso non mi porta una sedia",
             points(Collector=3),
         ),
-        Answer("Seguo un gatto nei vicoli e trovo un tempietto nascosto", points(Lucky=2, Tea=1)),
+        Answer(
+            "Chiedo a Gemini un bar e finisco in un bar minuscolo sottoterra. "
+            "Mi cago sotto, ma finisce tutto bene perché lì è normale",
+            points(Lost=2, Lucky=1),
+        ),
     )
 
 
@@ -147,14 +145,19 @@ class Partenza(Question):
 
 
 class Dotonbori(Question):
-    text = "Prima sera a Osaka, a Dotonbori: granchio gigante, omino che corre, folla. Cosa fai?"
+    text = "Prima sera a Osaka, nella via delle insegne al neon. Cosa fai?"
     image = "dotonbori.jpg"
     caption = "Dotonbori, Osaka: canale, insegne al neon e cibo di strada"
     answers = (
         Answer("Mi siedo sul canale a guardare le luci", points(Tea=3)),
-        Answer("Takoyaki da ogni banco, per confrontarli", points(Collector=3)),
-        Answer("Rifaccio la posa dell'omino che corre per la foto", points(Lost=2, Otaku=1)),
-        Answer("Accarezzo i piedi della statuina Billiken per la fortuna", points(Lucky=3)),
+        Answer(
+            "Assaggio le polpette di polpo da ogni banco, per confrontarle", points(Collector=3)
+        ),
+        Answer(
+            "Mi faccio una foto con il granchio gigante meccanico sopra un ristorante",
+            points(Lost=2, Otaku=1),
+        ),
+        Answer("Accarezzo i piedi di una statuina portafortuna, come fanno tutti", points(Lucky=3)),
     )
 
 
@@ -167,7 +170,11 @@ class Universal(Question):
             "Tre ore di fila per il braccialetto di Mario: ne valeva la pena",
             points(Collector=2, Otaku=2),
         ),
-        Answer("Ho chiuso la chiave nell'armadietto dello zaino", points(Lost=3)),
+        Answer(
+            "Ho chiuso la chiave nell'armadietto dello zaino e ho chiesto aiuto a un dipendente, "
+            "a gesti, perché non parlo inglese",
+            points(Lost=3, Lucky=1),
+        ),
         Answer("Ho vomitato sulla giostra di Super Mario", points(Lost=3)),
         Answer("Churros all'ombra, in pace col mondo", points(Tea=2, Lucky=1)),
     )
@@ -217,7 +224,7 @@ class Shinkansen(Question):
     image = "shinkansen.jpg"
     caption = "Shinkansen: il treno proiettile a 300 km/h, con il monte Fuji dal finestrino"
     answers = (
-        Answer("Fisso il finestrino aspettando il Fuji", points(Tea=2, Lucky=1)),
+        Answer("Guardo fuori: il Fuji si scopre proprio quando passo io", points(Lucky=3, Tea=1)),
         Answer("Compro tre bentō della stazione e li recensisco", points(Collector=3)),
         Answer("Console fino all'arrivo", points(Otaku=3)),
         Answer("Mi addormento e mi risveglio di nuovo a Osaka", points(Lost=3)),
@@ -313,7 +320,6 @@ QUESTIONS: tuple[type[Question], ...] = (
     Karaoke,
     Serata,
     GoldenGai,
-    Daruma,
     SouvenirMancato,
     Souvenir,
     Partenza,
