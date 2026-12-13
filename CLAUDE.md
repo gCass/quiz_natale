@@ -8,6 +8,9 @@ inside each one. Status: R1 built (model, content, server, pages, simulation).
 category and rank, `.session/0006-carbo-viaggio.md`). Only `content/` (and this note) differ
 from `master`; generic changes go to `master` first, then `master` is merged in. Work here
 goes through pull requests to this branch (`carbo/step-<n>-<name>`); CI runs on them.
+A pull request that contains a merge from `master` is merged with a merge commit
+(`gh pr merge --merge`), not squashed: a squash drops the link to `master`, and the next
+merge from it conflicts again (`.session/0009-merge-commits.md`).
 
 ## Specs and plans
 
