@@ -73,7 +73,7 @@ inside it. The host uses the result to hand out gifts (rules decided later).
   under a licence that asks for credit are credited in `static/img/CREDITS.md`.
 - Content on `master`: placeholders, 4 categories `W`, `X`, `Y`, `Z` and 10 questions in
   Italian about the trip to Japan. On `game-settings/carbo-viaggio`: the friends' version,
-  5 categories with seats = gifts (3 + 3 + 2 + 3 + 2 = 13 players) and 23 questions, 11 of
+  5 categories with seats = gifts (3 + 3 + 2 + 3 + 2 = 13 players) and 24 questions, 11 of
   them with photos of the places (`.session/0006-carbo-viaggio.md`).
 - A test checks the content for hand-editing mistakes: every answer has points for every
   category and only for known ones, points in 0–3, 2–4 answers, images that exist, unique
