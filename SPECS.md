@@ -63,11 +63,14 @@ inside it. The host uses the result to hand out gifts (rules decided later).
   optional `seats`: how many players it takes, one per gift (default: no limit).
   `CATEGORIES` lists them; its order is the declaration order (colours, ties, reveal).
 - **Questions** in `content/questions.py`: one class per question, subclass of `Question`,
-  with `text`, optional `image` and `answers`: 2–4 `Answer(text, points, image=None)`.
+  with `text`, optional `image` and `caption` (one line under the image, e.g. what a
+  place is) and `answers`: 2–4 `Answer(text, points, image=None)`.
   `points` maps **every** category to an integer from 0 to 3. `QUESTIONS` lists them in
   play order.
-- **Images**: files in `static/img/`, referred to by file name. Placeholders are pixel-art
-  SVGs drawn for this project; the host replaces them.
+- **Images**: files in `static/img/`, referred to by file name. SVGs are pixel art, scaled
+  without smoothing in a square; other files are photos, shown at their own proportions.
+  Placeholders are pixel-art SVGs drawn for this project; the host replaces them. Photos
+  under a licence that asks for credit are credited in `static/img/CREDITS.md`.
 - Placeholder content: 4 categories `W`, `X`, `Y`, `Z` and 10 questions in Italian about
   the trip to Japan.
 - A test checks the content for hand-editing mistakes: every answer has points for every

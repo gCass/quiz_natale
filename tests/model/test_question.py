@@ -10,6 +10,7 @@ class TestQuestion(unittest.TestCase):
             {
                 "text": "first",
                 "image": "first.svg",
+                "caption": "the first image",
                 "answers": [
                     {"text": "to A", "image": None},
                     {"text": "to B", "image": "b.svg"},
@@ -20,3 +21,4 @@ class TestQuestion(unittest.TestCase):
 
     def test_describe_without_image(self) -> None:
         self.assertIsNone(Second.describe()["image"])
+        self.assertIsNone(Second.describe()["caption"])
