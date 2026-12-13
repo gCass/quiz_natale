@@ -44,8 +44,8 @@
   .qfigure figcaption { font-size: 1.3rem; }
   .qimage { display: block; }
   .qimage { background: var(--card); border: var(--pixel) solid var(--ink); box-shadow: var(--pixel) var(--pixel) 0 var(--ink); }
-  .qimage.pixel { width: 16rem; height: 16rem; }
-  .qimage.photo { max-width: 30rem; max-height: 20rem; }
+  .qimage.pixel { width: min(16rem, 30vh); height: min(16rem, 30vh); }
+  .qimage.photo { max-width: 30rem; max-height: min(20rem, 30vh); } /* status stays in view on short screens */
   .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
   .answer { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; font-size: 1.5rem; position: relative; overflow: hidden; }
   .answer .letter { font-family: var(--dot); color: var(--red); font-size: 1.8rem; }
@@ -55,6 +55,7 @@
   .answer .count { font-family: var(--dot); font-size: 2rem; position: relative; }
   .answer.top { border-color: var(--red); }
   .status { margin-top: 2rem; font-size: 1.3rem; }
+  .qhead .status { margin: 0 0 0 auto; color: var(--ink); font-family: var(--body); }
   .status .big { font-family: var(--dot); font-size: 2rem; color: var(--red); }
 
   /* Reveal */
@@ -205,7 +206,7 @@ function questionView() {
   return el(
     "div",
     {},
-    el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`),
+    el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`, status), // on top: always in view
     el("div", { class: "qtext" }, q.text),
     el(
       "div",
@@ -213,7 +214,6 @@ function questionView() {
       questionImage(q),
       el("div", { class: "answers" }, answers),
     ),
-    status,
   );
 }
 
