@@ -2,9 +2,9 @@ name: checks
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, "game-settings/**"]
   push:
-    branches: [master]
+    branches: [master, "game-settings/**"]
 
 jobs:
   checks:
