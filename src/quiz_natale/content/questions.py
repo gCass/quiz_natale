@@ -22,7 +22,8 @@ def points(**given: int) -> dict[type[Category], int]:
 
 class Atterraggio(Question):
     text = "Atterri a Narita dopo 14 ore di volo. Prima cosa che fai?"
-    image = "fuji.svg"
+    image = "narita.jpg"
+    caption = "Aeroporto di Narita, Tokyo: la porta d'ingresso del Giappone"
     answers = (
         Answer("Compro un set da tè già in aeroporto", points(Tea=3, Lucky=1)),
         Answer("Cerco il negozio di carte collezionabili più vicino", points(Collector=3, Otaku=1)),
