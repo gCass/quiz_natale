@@ -4,6 +4,22 @@ const SVG = "http://www.w3.org/2000/svg";
 const COLORS = ["#c8372d", "#2f6f8f", "#c9961f", "#5b8a4a", "#8a5a9c", "#d9772e"];
 
 /** Element with attributes and children (strings become text nodes). */
+// SVGs are pixel art, scaled without smoothing; other images are photos.
+function imageClass(name) {
+  return name.endsWith(".svg") ? "pixel" : "photo";
+}
+
+// The question's image with its caption, or null.
+function questionImage(q) {
+  if (!q.image) return null;
+  return el(
+    "figure",
+    { class: "qfigure" },
+    el("img", { src: `/static/img/${q.image}`, alt: q.caption ?? "", class: `qimage ${imageClass(q.image)}` }),
+    q.caption ? el("figcaption", {}, q.caption) : null,
+  );
+}
+
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
