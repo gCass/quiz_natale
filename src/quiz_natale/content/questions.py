@@ -1,124 +1,159 @@
-"""The questions, in play order. Placeholders: change texts, images and points freely.
+"""The questions of the trip with friends, in play order. A first draft: cut, change and add
+freely (`Lost` = Turista Disperso is the joke category; add its own questions too).
 
-Every answer gives 0–3 points to every category in `CATEGORIES`. Images are file names in
+Each answer gives 0–3 points per category. `points(Tea=3, Lucky=1)` sets the named
+categories (by class name) and gives 0 to the others. Images are file names in
 `static/img/`.
 """
 
-from quiz_natale.content.categories import W, X, Y, Z
+from quiz_natale.content.categories import CATEGORIES
 from quiz_natale.model.answer import Answer
+from quiz_natale.model.category import Category
 from quiz_natale.model.question import Question
 
 
-class Partenza(Question):
-    text = "Si parte per il Giappone! Cosa non può mancare in valigia?"
-    image = "fuji.svg"
-    answers = (
-        Answer("Bacchette personali e un elenco di ristoranti", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Una guida dei templi piena di segnalibri", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Caricabatterie e scarpe da ballo", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Pigiama comodo e mascherina per dormire", {W: 1, X: 0, Y: 0, Z: 3}),
-    )
+def points(**given: int) -> dict[type[Category], int]:
+    """Points for every category, 0 where not given. A misspelt name fails at import."""
+    unknown = set(given) - {c.__name__ for c in CATEGORIES}
+    if unknown:
+        raise ValueError(f"unknown categories: {sorted(unknown)}")
+    return {c: given.get(c.__name__, 0) for c in CATEGORIES}
 
 
 class Atterraggio(Question):
-    text = "Atterri a Tokyo alle 6 di mattina. Prima mossa?"
+    text = "Atterri a Narita dopo 14 ore di volo. Prima cosa che fai?"
+    image = "fuji.svg"
     answers = (
-        Answer("Colazione al mercato del pesce", {W: 3, X: 1, Y: 0, Z: 0}),
-        Answer("Dritto al santuario, prima della folla", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Non ho dormito in aereo: si va subito in giro", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Check-in e pisolino", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Compro un set da tè già in aeroporto", points(Tea=3, Lucky=1)),
+        Answer("Cerco il negozio di carte collezionabili più vicino", points(Collector=3, Otaku=1)),
+        Answer("Controllo se stasera c'è un evento ad Akihabara", points(Otaku=3, Collector=1)),
+        Answer("Chiedo dov'è il binario 9¾", points(Lost=3)),
     )
 
 
-class Assaggio(Question):
-    text = "Cosa assaggi per primo?"
+class DonQuijote(Question):
+    text = "Hai 5.000 yen da spendere al Don Quijote. Esci con…"
     answers = (
-        Answer("Ramen", {W: 3, X: 0, Y: 2, Z: 0}, image="ramen.svg"),
-        Answer("Sushi", {W: 2, X: 2, Y: 0, Z: 0}, image="sushi.svg"),
-        Answer("Dango", {W: 1, X: 0, Y: 1, Z: 2}, image="dango.svg"),
-        Answer("Matcha", {W: 0, X: 2, Y: 0, Z: 3}, image="matcha.svg"),
+        Answer("Un sacchetto di statuette, una per ogni tipo", points(Collector=3)),
+        Answer("Un kit di modellismo da montare in 40 ore", points(Otaku=3, Collector=1)),
+        Answer("Amuleti, gatti portafortuna e calamite per tutto il frigo", points(Lucky=3)),
+        Answer("Un costume da mascotte, e nessuna idea del perché", points(Lost=3, Lucky=1)),
     )
 
 
-class Torii(Question):
-    text = "Davanti a un torii rosso. Cosa fai?"
-    image = "torii.svg"
+class Stile(Question):
+    text = "Il tuo stile di viaggio?"
     answers = (
-        Answer("Leggo ogni cartello e la sua storia", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Foto, foto, foto", {W: 0, X: 1, Y: 3, Z: 0}),
-        Answer("Cerco il chiosco di snack più vicino", {W: 3, X: 0, Y: 0, Z: 1}),
+        Answer("Lento, silenzioso, contemplativo", points(Tea=3, Lucky=1)),
+        Answer("Checklist alla mano: devo trovarli tutti", points(Collector=3, Otaku=1)),
+        Answer("Solo posti visti negli anime", points(Otaku=3)),
+        Answer("Seguo chi sembra sapere dove va", points(Lost=2, Lucky=1)),
     )
 
 
-class Treno(Question):
-    text = "Il tuo posto preferito sullo shinkansen?"
+class Monaco(Question):
+    text = "Un monaco ti offre una ciotola di tè. Tu…"
+    image = "matcha.svg"
     answers = (
-        Answer("Finestrino, per vedere il Fuji", {W: 0, X: 2, Y: 0, Z: 2}),
-        Answer("Vicino al carrello del bento", {W: 3, X: 0, Y: 0, Z: 1}),
-        Answer("Ovunque: dormo appena parte", {W: 0, X: 0, Y: 1, Z: 3}),
-        Answer("In piedi tra i vagoni, a chiacchierare", {W: 0, X: 0, Y: 3, Z: 0}),
+        Answer("Ne ammiro le imperfezioni per dieci minuti", points(Tea=3)),
+        Answer("Chiedo se esiste anche nella versione dorata", points(Collector=3, Lost=1)),
+        Answer("Gli chiedo da che anime è uscito", points(Otaku=2, Lost=1)),
+        Answer("Esprimo un desiderio e la bevo tutta d'un fiato", points(Lucky=3)),
     )
 
 
-class Sera(Question):
-    text = "È sera a Osaka. Dove ti troviamo?"
+class Zaino(Question):
+    text = "Nel tuo zaino non manca mai…"
     answers = (
-        Answer("In un izakaya minuscolo", {W: 3, X: 0, Y: 2, Z: 0}),
-        Answer("In una sala karaoke, microfono in mano", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Al castello illuminato", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("In camera, con un tè e un film", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Un panno per lucidare le cose belle", points(Tea=2, Lucky=1)),
+        Answer("Un raccoglitore con le bustine protettive", points(Collector=3, Otaku=1)),
+        Answer("Le batterie di ricambio della console portatile", points(Otaku=3)),
+        Answer("Un portafortuna per ogni evenienza", points(Lucky=3)),
+    )
+
+
+class Karaoke(Question):
+    text = "Al karaoke scegli…"
+    answers = (
+        Answer("Una ballata enka struggente", points(Tea=3)),
+        Answer("La sigla di un cartone di quando eri piccolo", points(Collector=3, Otaku=1)),
+        Answer("Un'opening che conosci solo tu, in giapponese", points(Otaku=3)),
+        Answer("Una canzone a caso, ma con tutto il cuore", points(Lost=3, Lucky=1)),
+    )
+
+
+class Shinjuku(Question):
+    text = "Ti perdi alla stazione di Shinjuku. Come ne esci?"
+    answers = (
+        Answer("Non mi perdo: è il viaggio che trova me", points(Tea=2, Lucky=2)),
+        Answer("Seguo le insegne della sala giochi più grande", points(Collector=2, Otaku=2)),
+        Answer("Apro la mappa al contrario e cammino verso Londra", points(Lost=3)),
+        Answer("Lancio una moneta e mi fido", points(Lucky=3)),
     )
 
 
 class Souvenir(Question):
-    text = "Il souvenir che riporti a casa?"
+    text = "Il souvenir perfetto è…"
     answers = (
-        Answer("Dolci di ogni regione", {W: 3, X: 0, Y: 0, Z: 1}),
-        Answer("Un goshuin, il libretto dei timbri dei templi", {W: 0, X: 3, Y: 0, Z: 0}),
-        Answer("Gadget da un negozio di videogiochi", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Un gatto portafortuna", {W: 0, X: 1, Y: 0, Z: 3}),
+        Answer("Un oggetto fatto a mano, unico, un po' storto", points(Tea=3)),
+        Answer("Il pezzo raro che manca alla collezione", points(Collector=3, Otaku=1)),
+        Answer("Qualcosa del mio hobby, con la scatola intatta", points(Otaku=3, Collector=1)),
+        Answer("Una foto di me davanti a qualcosa che non c'entra niente", points(Lost=3)),
     )
 
 
-class Pioggia(Question):
-    text = "Piove tutto il giorno. Piano B?"
+class Daruma(Question):
+    text = "Un daruma ti fissa con un occhio solo. Tu…"
     answers = (
-        Answer("Tour dei food hall sotto i grandi magazzini", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Museo nazionale", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Sala giochi a più piani", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Onsen al coperto", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Gli dipingerò l'altro occhio quando realizzo il mio sogno", points(Lucky=3)),
+        Answer("Lo metto in vetrina accanto agli altri sei", points(Collector=2, Tea=1)),
+        Answer("Gli trovo un angolo zen sulla mensola", points(Tea=2, Lucky=1)),
+        Answer("Gli faccio l'occhiolino anch'io", points(Lost=3)),
     )
 
 
-class Regola(Question):
-    text = "Quale regola del galateo giapponese adotti per sempre?"
+class Serata(Question):
+    text = "Serata libera a Tokyo. Dove ti troviamo?"
+    image = "torii.svg"
     answers = (
-        Answer("Si dice «itadakimasu» prima di mangiare", {W: 3, X: 1, Y: 0, Z: 0}),
-        Answer("Ci si inchina per ringraziare", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Il karaoke non si rifiuta mai", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("In casa si cammina in pantofole", {W: 0, X: 0, Y: 1, Z: 3}),
+        Answer("Cerimonia del tè e giardino illuminato", points(Tea=3)),
+        Answer("Torneo in sala giochi fino alla chiusura", points(Otaku=3, Collector=1)),
+        Answer("A caccia di distributori di gashapon", points(Collector=3, Lost=1)),
+        Answer("Già a letto in un capsule hotel alle 20:30", points(Lost=2, Lucky=1)),
     )
 
 
-class Ritorno(Question):
-    text = "Ultimo giorno. Come lo passi?"
+class Superpotere(Question):
+    text = "Che superpotere vorresti in Giappone?"
     answers = (
-        Answer("Ultima scorpacciata di street food", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Il giardino zen che mi mancava", {W: 0, X: 3, Y: 0, Z: 2}),
-        Answer("Festa d'addio fino al volo", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Lentamente, senza sveglia", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Vedere la bellezza in ogni crepa", points(Tea=3)),
+        Answer("Vincere sempre al gashapon", points(Collector=3, Lucky=1)),
+        Answer("Leggere i manga in giapponese al volo", points(Otaku=3)),
+        Answer("Avere sempre il vento a favore", points(Lucky=3)),
+    )
+
+
+class Partenza(Question):
+    text = "Ultimo giorno, il volo è alle 10. Tu…"
+    answers = (
+        Answer("Ultimo giro in una bottega di ceramiche", points(Tea=3)),
+        Answer("Corro a prendere l'ultima statuetta che mi manca", points(Collector=3)),
+        Answer('Passo dal negozio di hobby "solo a guardare"', points(Otaku=3)),
+        Answer("Sbaglio aeroporto e salgo sul volo per Londra", points(Lost=3)),
     )
 
 
 QUESTIONS: tuple[type[Question], ...] = (
-    Partenza,
     Atterraggio,
-    Assaggio,
-    Torii,
-    Treno,
-    Sera,
+    DonQuijote,
+    Stile,
+    Monaco,
+    Zaino,
+    Karaoke,
+    Shinjuku,
     Souvenir,
-    Pioggia,
-    Regola,
-    Ritorno,
+    Daruma,
+    Serata,
+    Superpotere,
+    Partenza,
 )

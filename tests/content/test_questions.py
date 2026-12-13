@@ -3,7 +3,7 @@ from pathlib import Path
 
 import quiz_natale
 from quiz_natale.content.categories import CATEGORIES
-from quiz_natale.content.questions import QUESTIONS
+from quiz_natale.content.questions import QUESTIONS, points
 
 IMAGES = Path(quiz_natale.__file__).parent / "static" / "img"
 
@@ -28,3 +28,13 @@ class TestQuestions(unittest.TestCase):
         for image in filter(None, images):
             with self.subTest(image):
                 self.assertTrue((IMAGES / image).is_file())
+
+    def test_points_fills_the_missing_categories_with_zero(self) -> None:
+        given = points(**{CATEGORIES[0].__name__: 3})
+        self.assertEqual(given[CATEGORIES[0]], 3)
+        self.assertEqual(set(given), set(CATEGORIES))
+        self.assertEqual(sum(given.values()), 3)
+
+    def test_points_refuses_an_unknown_category(self) -> None:
+        with self.assertRaises(ValueError):
+            points(Nope=1)

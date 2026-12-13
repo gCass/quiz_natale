@@ -1,5 +1,5 @@
-"""The categories players are sorted into. Placeholders: change names, texts and avatars,
-add or remove classes, and keep `CATEGORIES` in the order you want them shown.
+"""The categories of the trip with friends (`game-settings/carbo-viaggio`). `seats` = how many
+gifts the category has; `CATEGORIES` sets the order on screen.
 
 Avatars are 16×16 pixel art: one character per pixel, `.` is transparent, every other
 character must be in the palette.
@@ -12,40 +12,109 @@ RICE = "#fbf7ee"
 RED = "#c8372d"
 PINK = "#f0a5a0"
 GOLD = "#d9a82e"
-NORI = "#2f4a3a"
-ORANGE = "#e08a3c"
+MATCHA = "#7f9f5f"
+CLAY = "#8a5a3c"
+GLAZE = "#5b7fa6"
 GREY = "#cfc7b8"
+STEAM = "#d8d2c6"
+LEATHER = "#a0603a"
 
 
-class W(Category):
-    name = "W"
-    description = "Segnaposto: viaggia per mangiare, conosce ogni banco del mercato."
-    emoji = "🍙"
-    palette = {"k": INK, "w": RICE, "p": PINK, "g": NORI, "s": GREY}
+class Tea(Category):
+    name = "Maestro del Tè"
+    description = (
+        "Trova la bellezza in una crepa e la pace in una tazza. "
+        "Gira la ciotola tre volte prima di bere, e ti guarda male se non lo fai anche tu."
+    )
+    emoji = "🍵"
+    seats = 3  # 3 ceramiche di Tokyo
+    palette = {"k": INK, "g": MATCHA, "b": CLAY, "e": GLAZE, "s": STEAM}
     avatar = (
         "................",
-        ".......kk.......",
-        "......kwwk......",
-        ".....kwwwwk.....",
-        "....kwwwwwwk....",
-        "....kwwwwwwk....",
-        "...kwwkwwkwwk...",
-        "...kwpwwwwpwk...",
-        "..kwwwwkkwwwwk..",
-        "..kwwwwwwwwwwk..",
-        ".kwwwgggggggwwk.",
-        ".kwwggggggggwwk.",
-        "kwwwggggggggwwwk",
-        "kswwggggggggwwsk",
+        "................",
+        "....s..s..s.....",
+        ".....s..s..s....",
+        "....s..s..s.....",
+        "................",
         ".kkkkkkkkkkkkkk.",
+        "kggggggggggggggk",
+        "kbbbbbbbbbbbbbbk",
+        "kbebbbbbbbebbbbk",
+        ".kebbbbbbbebbbk.",
+        ".kbbbbbbbbbbbbk.",
+        "..kbbbbbbbbbbk..",
+        "...kkbbbbbbkk...",
+        ".....kkkkkk.....",
+        "......kkkk......",
+    )
+
+
+class Collector(Category):
+    name = "Acchiappatutto"
+    description = (
+        "Se esiste in sei colori, li vuole tutti e sei. "
+        "Il suo zaino è un raccoglitore con le gambe; al gashapon lo chiamano per nome."
+    )
+    emoji = "✨"
+    seats = 3  # 3 statuette dal Don Quijote
+    palette = {"k": INK, "b": "#bfdbe6", "w": RICE, "y": GOLD, "s": GREY, "o": "#e08a3c"}
+    avatar = (
+        "................",
+        ".....kkkkkk.....",
+        "...kkbbbbbbkk...",
+        "..kbbbbbbbwwbk..",
+        ".kbbbbyybbbwbbk.",
+        ".kbbbyyyybbbbbk.",
+        "kbbbbbyybbbbbbbk",
+        "kssssssssssssssk",
+        "kooooooooooooook",
+        "kooooooooooooook",
+        ".kooooooooooook.",
+        ".kooooooooooook.",
+        "..kooooooooook..",
+        "...kkoooooookk..",
+        ".....kkkkkk.....",
         "................",
     )
 
 
-class X(Category):
-    name = "X"
-    description = "Segnaposto: templi all'alba, guida in mano, non perde un santuario."
-    emoji = "⛩️"
+class Otaku(Category):
+    name = "Otaku Leggendario"
+    description = (
+        "Ha un hobby per ogni giorno della settimana e una vetrina per ogni hobby. "
+        "Ad Akihabara lo salutano, e lui risponde con la posa giusta."
+    )
+    emoji = "🎮"
+    seats = 2  # Digimon e gashapon di JoJo
+    palette = {"k": INK, "s": GREY, "r": RED, "e": GLAZE, "w": RICE}
+    avatar = (
+        "................",
+        "................",
+        "................",
+        "................",
+        "...kkkkkkkkkk...",
+        "..kssssssssssk..",
+        ".ksskssssssrssk.",
+        ".kskkksssserrsk.",
+        ".ksskssssssessk.",
+        ".ksssssswwssssk.",
+        ".kssssssssssssk.",
+        ".ksssskkkksssk..",
+        "..kssk....ksk...",
+        "...kk......k....",
+        "................",
+        "................",
+    )
+
+
+class Lucky(Category):
+    name = "Portafortuna"
+    description = (
+        "Ottimista a energia solare: si ricarica al sole e si attacca a qualunque frigo. "
+        "Ha già dipinto un occhio al daruma; l'altro, quando vince lui."
+    )
+    emoji = "🍀"
+    seats = 3  # daruma solare e 2 calamite
     palette = {"k": INK, "r": RED, "w": RICE, "y": GOLD}
     avatar = (
         ".....kkkkkk.....",
@@ -67,54 +136,33 @@ class X(Category):
     )
 
 
-class Y(Category):
-    name = "Y"
-    description = "Segnaposto: karaoke fino all'alba, ultimo treno sempre perso."
-    emoji = "🦊"
-    palette = {"k": INK, "w": RICE, "r": RED, "o": ORANGE}
-    avatar = (
-        "..k..........k..",
-        ".kok........kok.",
-        ".kook......kook.",
-        ".kwrok....korwk.",
-        ".kwwrokkkkorwwk.",
-        "..kwwwwwwwwwwk..",
-        "..kwrrwwwwrrwk..",
-        ".kwwwkwwwwkwwwk.",
-        ".kwwwkwwwwkwwwk.",
-        ".kwwwwwwwwwwwwk.",
-        "..kwwwwwwwwwwk..",
-        "...kwwwrrwwwk...",
-        "....kwwkkwwk....",
-        ".....kwwwwk.....",
-        "......kwwk......",
-        ".......kk.......",
+class Lost(Category):
+    name = "Turista Disperso"
+    description = (
+        "Doveva andare a Tokyo, è finito negli studi di un maghetto inglese. "
+        "Non sa dove sia, ma le foto sono venute benissimo."
     )
-
-
-class Z(Category):
-    name = "Z"
-    description = "Segnaposto: onsen, tè verde e un pisolino sul tatami."
-    emoji = "🐱"
-    palette = {"k": INK, "w": RICE, "o": ORANGE, "p": PINK, "r": RED, "y": GOLD}
+    emoji = "🧳"
+    seats = 2  # foto agli Harry Potter Studios (#1) e wafer di Persona 5 (#2)
+    palette = {"k": INK, "n": LEATHER, "y": GOLD, "r": RED, "e": GLAZE, "w": RICE}
     avatar = (
         "................",
-        "..kk........kk..",
-        ".kook......kook.",
-        ".kwpok....kopwk.",
-        ".kwwwkkkkkkwwwk.",
-        ".kwwwwwwwwwwwwk.",
-        "kwwkkwwwwwwkkwwk",
-        "kwwwwwwwwwwwwwwk",
-        "kwwwwwwppwwwwwwk",
-        "kwwwwwkwwkwwwwwk",
-        ".kwwwwwkkwwwwwk.",
-        "..kwwwwwwwwwwk..",
-        "...krrrrrrrrk...",
-        "...kwwwyywwwk...",
-        "....kwwwwwwk....",
-        ".....kkkkkk.....",
+        "......kkkk......",
+        ".....k....k.....",
+        ".....k....k.....",
+        "..kkkkkkkkkkkk..",
+        "..knnnnnnnnnnk..",
+        "..knrrnnnnnnnk..",
+        "..knrwrnnneenk..",
+        "..knnrnnnneenk..",
+        "..kyyyyyyyyyyk..",
+        "..knnnnnnnnnnk..",
+        "..knnnnwwwnnnk..",
+        "..knnnnnnnnnnk..",
+        "..kkkkkkkkkkkk..",
+        "...kk......kk...",
+        "................",
     )
 
 
-CATEGORIES: tuple[type[Category], ...] = (W, X, Y, Z)
+CATEGORIES: tuple[type[Category], ...] = (Tea, Collector, Otaku, Lucky, Lost)
