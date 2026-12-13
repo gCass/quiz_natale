@@ -1,5 +1,5 @@
 """The questions of the trip with friends, in play order (Tokyo, Osaka, Kyoto, Tokyo). A first
-draft: cut, change and add freely (`Lost` = Turista Disperso is the joke category).
+draft: cut, change and add freely (`Lost` = Viaggiatore Caotico is the joke category).
 
 Each answer gives 0–3 points per category. `points(Tea=3, Lucky=1)` sets the named
 categories (by class name) and gives 0 to the others. Images are file names in
@@ -27,7 +27,7 @@ class Atterraggio(Question):
         Answer("Compro un set da tè già in aeroporto", points(Tea=3, Lucky=1)),
         Answer("Cerco il negozio di carte collezionabili più vicino", points(Collector=3, Otaku=1)),
         Answer("Controllo se stasera c'è un evento ad Akihabara", points(Otaku=3, Collector=1)),
-        Answer("Chiedo dov'è il binario 9¾", points(Lost=3)),
+        Answer("Perdo il passaporto prima ancora di scendere dall'aereo", points(Lost=3)),
     )
 
 
@@ -62,18 +62,10 @@ class Monaco(Question):
     )
 
 
-class Zaino(Question):
-    text = "Nel tuo zaino non manca mai…"
-    answers = (
-        Answer("Un panno per lucidare le cose belle", points(Tea=2, Lucky=1)),
-        Answer("Un raccoglitore con le bustine protettive", points(Collector=3, Otaku=1)),
-        Answer("Le batterie di ricambio della console portatile", points(Otaku=3)),
-        Answer("Un portafortuna per ogni evenienza", points(Lucky=3)),
-    )
-
-
 class Karaoke(Question):
     text = "Al karaoke scegli…"
+    image = "karaoke.jpg"
+    caption = "Karaoke box: stanzette private dove si canta con gli amici, a ore"
     answers = (
         Answer("Una ballata enka struggente", points(Tea=3)),
         Answer("La sigla di un cartone di quando eri piccolo", points(Collector=3, Otaku=1)),
@@ -83,11 +75,13 @@ class Karaoke(Question):
 
 
 class Shinjuku(Question):
-    text = "Ti perdi alla stazione di Shinjuku. Come ne esci?"
+    text = "Ti perdi nella stazione di Shinjuku: 200 uscite, milioni di persone. Come ne esci?"
+    image = "shinjuku.jpg"
+    caption = "Stazione di Shinjuku, Tokyo: la più trafficata del mondo, una città sotto terra"
     answers = (
         Answer("Non mi perdo: è il viaggio che trova me", points(Tea=2, Lucky=2)),
         Answer("Seguo le insegne della sala giochi più grande", points(Collector=2, Otaku=2)),
-        Answer("Apro la mappa al contrario e cammino verso Londra", points(Lost=3)),
+        Answer("Seguo un signore in giacca per 40 minuti: era il suo ufficio", points(Lost=3)),
         Answer("Lancio una moneta e mi fido", points(Lucky=3)),
     )
 
@@ -111,7 +105,7 @@ class Souvenir(Question):
     answers = (
         Answer("Un oggetto fatto a mano, unico, un po' storto", points(Tea=3)),
         Answer("Il pezzo raro che manca alla collezione", points(Collector=3, Otaku=1)),
-        Answer("Qualcosa del mio hobby, con la scatola intatta", points(Otaku=3, Collector=1)),
+        Answer("Il mio bellissimo nuovo BlackWarGreymon", points(Lost=3)),
         Answer("Una foto di me davanti a qualcosa che non c'entra niente", points(Lost=3)),
     )
 
@@ -127,33 +121,28 @@ class Daruma(Question):
 
 
 class Serata(Question):
-    text = "Serata libera a Tokyo. Dove ti troviamo?"
+    text = "Serata libera a Tokyo, nessun programma. Come finisce?"
     image = "torii.svg"
     answers = (
-        Answer("Cerimonia del tè e giardino illuminato", points(Tea=3)),
-        Answer("Torneo in sala giochi fino alla chiusura", points(Otaku=3, Collector=1)),
-        Answer("A caccia di distributori di gashapon", points(Collector=3, Lost=1)),
-        Answer("Già a letto in un capsule hotel alle 20:30", points(Lost=2, Lucky=1)),
-    )
-
-
-class Superpotere(Question):
-    text = "Che superpotere vorresti in Giappone?"
-    answers = (
-        Answer("Vedere la bellezza in ogni crepa", points(Tea=3)),
-        Answer("Vincere sempre al gashapon", points(Collector=3, Lucky=1)),
-        Answer("Leggere i manga in giapponese al volo", points(Otaku=3)),
-        Answer("Avere sempre il vento a favore", points(Lucky=3)),
+        Answer("Tre Strong Zero dal konbini e mi sveglio a Yokohama", points(Lost=3)),
+        Answer("Sfido un dodicenne in sala giochi: perdo 4.000 yen e la dignità", points(Otaku=3)),
+        Answer(
+            "Svuoto una fila di gashapon finché il commesso non mi porta una sedia",
+            points(Collector=3),
+        ),
+        Answer("Seguo un gatto nei vicoli e trovo un tempietto nascosto", points(Lucky=2, Tea=1)),
     )
 
 
 class Partenza(Question):
-    text = "Ultimo giorno, il volo è alle 10. Tu…"
+    text = "Ultimo giorno, il volo è alle 10. Alle 9 sei…"
     answers = (
-        Answer("Ultimo giro in una bottega di ceramiche", points(Tea=3)),
-        Answer("Corro a prendere l'ultima statuetta che mi manca", points(Collector=3)),
-        Answer('Passo dal negozio di hobby "solo a guardare"', points(Otaku=3)),
-        Answer("Sbaglio aeroporto e salgo sul volo per Londra", points(Lost=3)),
+        Answer("In una bottega di ceramiche, a contrattare in italiano", points(Tea=2, Lost=1)),
+        Answer(
+            "Seduto sulla valigia per chiuderla: dentro ci sono 14 statuette", points(Collector=3)
+        ),
+        Answer('Al negozio di hobby "solo a guardare", con tre buste in mano', points(Otaku=3)),
+        Answer("In hotel, a cercare il passaporto nel frigobar", points(Lost=3)),
     )
 
 
@@ -190,7 +179,10 @@ class Nara(Question):
     caption = "Nara: il parco dei cervi liberi, che si inchinano per un biscotto"
     answers = (
         Answer("Mi inchino anch'io, con rispetto", points(Tea=3)),
-        Answer("Compro tutti i biscotti del chiosco", points(Collector=2, Lucky=1)),
+        Answer(
+            "Compro tutti i biscotti del chiosco e scappo inseguito dall'armata di cervi",
+            points(Collector=2, Lost=1),
+        ),
         Answer("Gli parlo come in un anime", points(Otaku=2, Lost=1)),
         Answer("Un cervo mi mangia la cartina", points(Lost=3)),
     )
@@ -209,9 +201,9 @@ class FushimiInari(Question):
 
 
 class Kimono(Question):
-    text = "A Kyoto noleggi un kimono per girare il quartiere di Gion. Com'è andata?"
-    image = "gion.jpg"
-    caption = "Gion, Kyoto: il quartiere antico delle case da tè, dove si gira in kimono"
+    text = "A Kyoto noleggi un kimono e giri Gion fino alla pagoda Yasaka. Com'è andata?"
+    image = "yasaka.jpg"
+    caption = "Gion, Kyoto: kimono, case da tè e la pagoda Yasaka in fondo alla salita"
     answers = (
         Answer("Elegantissimo, foto da cartolina", points(Tea=3)),
         Answer("Ne ho provati sei prima di scegliere", points(Collector=3)),
@@ -263,13 +255,18 @@ class DisneySea(Question):
     image = "disneysea.jpg"
     caption = "Tokyo DisneySea: il parco Disney a tema mare, con un vulcano in mezzo"
     answers = (
-        Answer("Gondola al porto, al tramonto", points(Tea=3)),
-        Answer("Un secchiello di popcorn per ogni zona del parco", points(Collector=3)),
-        Answer("So a memoria le coreografie della parata", points(Otaku=3)),
         Answer(
-            "Mi perdo tra la costa araba e il vulcano, e ci passo la giornata",
-            points(Lost=2, Lucky=1),
+            "Mi metto a cercare nella parte di Venezia tutti i nomi spagnoli che ci sono",
+            points(Lost=2, Collector=1),
         ),
+        Answer(
+            "Faccio la giostra di 20.000 leghe sotto i mari contando i metri per cui scendiamo",
+            points(Otaku=2, Lost=1),
+        ),
+        Answer(
+            "Gondola al tramonto, finché il gondoliere non mi chiede di scendere", points(Tea=3)
+        ),
+        Answer("Un secchiello di popcorn per ogni zona del parco", points(Collector=3)),
     )
 
 
@@ -286,13 +283,13 @@ class GoldenGai(Question):
 
 
 class HarryPotter(Question):
-    text = "Fuori programma: il volo sbagliato ti porta agli studi di Harry Potter. Prima cosa?"
-    image = "hogwarts.jpg"
-    caption = "Warner Bros. Studio Tour, Londra: i set veri dei film di Harry Potter"
+    text = "Agli studi di Harry Potter di Tokyo. Cosa fai lì?"
+    image = "harry-potter-tokyo.jpg"
+    caption = "Warner Bros. Studio Tour Tokyo: i set e i costumi veri dei film di Harry Potter"
     answers = (
-        Answer("Una foto con una posa da mago molto imbarazzante", points(Lost=3)),
-        Answer("Bacchetta, sciarpa, cioccolata: svuoto il negozio", points(Collector=3)),
-        Answer("Burrobirra in mano, ammiro i dettagli dei set", points(Tea=2, Otaku=1)),
+        Answer("Faccio milioni di foto ad ogni angolo", points(Tea=2, Lost=1)),
+        Answer("Compro tutte le bacchette", points(Collector=3)),
+        Answer("Sputo su chi è un mezzosangue", points(Lost=3)),
         Answer("Recito tutti gli incantesimi a memoria", points(Otaku=3)),
     )
 
@@ -303,7 +300,6 @@ QUESTIONS: tuple[type[Question], ...] = (
     Dotonbori,
     Universal,
     DonQuijote,
-    Zaino,
     Nara,
     FushimiInari,
     Kimono,
@@ -313,13 +309,12 @@ QUESTIONS: tuple[type[Question], ...] = (
     PokemonCenter,
     Shinjuku,
     DisneySea,
+    HarryPotter,
     Karaoke,
     Serata,
     GoldenGai,
     Daruma,
     SouvenirMancato,
     Souvenir,
-    Superpotere,
     Partenza,
-    HarryPotter,
 )

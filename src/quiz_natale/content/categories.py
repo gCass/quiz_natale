@@ -137,10 +137,10 @@ class Lucky(Category):
 
 
 class Lost(Category):
-    name = "Turista Disperso"
+    name = "Viaggiatore Caotico"
     description = (
-        "Doveva andare a Tokyo, è finito negli studi di un maghetto inglese. "
-        "Non sa dove sia, ma le foto sono venute benissimo."
+        "Conosciuto come Cic: ha perso il passaporto due volte e il treno tre, "
+        "ma è sempre arrivato prima di tutti. Non chiedetegli come."
     )
     emoji = "🧳"
     seats = 2  # foto agli Harry Potter Studios (#1) e wafer di Persona 5 (#2)
