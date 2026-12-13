@@ -106,10 +106,10 @@ function radar(categories, ratings, color) {
       "text-anchor": "middle",
       "dominant-baseline": "middle",
       "font-family": "Dot, monospace",
-      "font-size": 15,
+      "font-size": 18,
       fill: "#2b2522",
     });
-    label.textContent = `${cat.name} ${ratings[cat.name] ?? 0}`;
+    label.textContent = `${cat.emoji} ${ratings[cat.name] ?? 0}`; // names can be long
     node.append(label);
   });
   const values = categories.map((cat, i) => point(i, (ratings[cat.name] ?? 0) / 100).join(","));
@@ -149,7 +149,7 @@ function playerCard(card, categories) {
     el(
       "div",
       { class: "stats" },
-      categories.map((c) => el("span", { style: `color: ${colorOf(categories, c.name)}` }, `${c.name} ${card.ratings[c.name]}`)),
+      categories.map((c) => el("span", { style: `color: ${colorOf(categories, c.name)}` }, `${c.emoji} ${c.name} ${card.ratings[c.name]}`)),
     ),
     el("div", { class: "rank" }, `#${card.rank} di ${card.members}`),
     category.seats && card.rank <= category.seats
