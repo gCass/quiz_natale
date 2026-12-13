@@ -4,6 +4,11 @@ A party game for the Christmas party: guests scan a QR code on the TV, answer qu
 an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
 inside each one. Status: R1 built (model, content, server, pages, simulation).
 
+**Branch `game-settings/carbo-viaggio`**: the version for the host's 13 friends (gifts by
+category and rank, `.session/0006-carbo-viaggio.md`). Only `content/` (and this note) differ
+from `master`; generic changes go to `master` first, then `master` is merged in. Work here
+goes through pull requests to this branch (`carbo/step-<n>-<name>`); CI runs on them.
+
 ## Specs and plans
 
 - **`SPECS.md`** (committed) is the agreed behaviour of the game. Read it first; build what
@@ -112,8 +117,9 @@ Built so far:
   (`Screen`). `--stop-at <phase>` leaves the game in a phase to look at the pages;
   `--lazy N` adds phones that never read. Run it on the host, as host commands count only
   from localhost.
-- `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
-  `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
+- `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids, `seats`) and
+  `content/questions.py` (`QUESTIONS`; on the friends' branch, answers use the
+  `points(Tea=3, Lucky=1)` helper). Placeholder images in `static/img/` (pixel-art
   SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests
