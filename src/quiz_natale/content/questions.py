@@ -230,6 +230,20 @@ class Asakusa(Question):
     )
 
 
+class PokemonCenter(Question):
+    text = "Quanti Pokémon Center sei disposto a visitare in un viaggio?"
+    image = "pokemon-center.jpg"
+    caption = "Pokémon Center: i negozi ufficiali Pokémon, uno in ogni grande città"
+    answers = (
+        Answer("Li collezionerò tutti", points(Collector=3, Otaku=1)),
+        Answer("Sono ancora svenuto in quello di Tokyo. Help me", points(Lost=3)),
+        Answer(
+            "Uno, ma ci passo tre ore a scegliere il peluche perfetto", points(Otaku=2, Collector=1)
+        ),
+        Answer("Nessuno: aspetto fuori, su una panchina, a meditare", points(Tea=2, Lucky=1)),
+    )
+
+
 class DisneySea(Question):
     text = "A Tokyo DisneySea, qual è il tuo momento?"
     image = "disneysea.jpg"
@@ -282,6 +296,7 @@ QUESTIONS: tuple[type[Question], ...] = (
     Monaco,
     Shinkansen,
     Asakusa,
+    PokemonCenter,
     Shinjuku,
     DisneySea,
     Karaoke,
