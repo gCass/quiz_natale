@@ -152,6 +152,9 @@ function playerCard(card, categories) {
       categories.map((c) => el("span", { style: `color: ${colorOf(categories, c.name)}` }, `${c.name} ${card.ratings[c.name]}`)),
     ),
     el("div", { class: "rank" }, `#${card.rank} di ${card.members}`),
+    category.seats && card.rank <= category.seats
+      ? el("div", { class: "gift" }, `🎁 Ottiene il regalo #${card.rank} della categoria`)
+      : null,
   );
 }
 

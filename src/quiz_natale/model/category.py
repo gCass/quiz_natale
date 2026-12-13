@@ -6,7 +6,8 @@ class Category:
     `content/categories.py`.
 
     `avatar` is pixel art: rows of equal length, one character per pixel; `palette` maps
-    each character to a CSS colour, and `.` is a transparent pixel.
+    each character to a CSS colour, and `.` is a transparent pixel. `seats` caps how many
+    players the category takes (one per gift); `None` means no limit.
     """
 
     name: ClassVar[str]
@@ -14,6 +15,7 @@ class Category:
     emoji: ClassVar[str]
     avatar: ClassVar[tuple[str, ...]]
     palette: ClassVar[dict[str, str]]
+    seats: ClassVar[int | None] = None
 
     @classmethod
     def describe(cls) -> dict[str, Any]:
@@ -24,4 +26,5 @@ class Category:
             "emoji": cls.emoji,
             "avatar": list(cls.avatar),
             "palette": dict(cls.palette),
+            "seats": cls.seats,
         }

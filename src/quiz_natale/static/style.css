@@ -95,3 +95,4 @@ button:disabled { opacity: 0.4; cursor: default; }
 .card .stats { display: flex; flex-wrap: wrap; gap: 0.3em 1em; justify-content: center; }
 .card .stats span { font-family: var(--dot); }
 .card .rank { text-align: center; font-family: var(--dot); }
+.card .gift { text-align: center; font-family: var(--dot); color: var(--cat); }

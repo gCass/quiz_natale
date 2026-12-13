@@ -16,6 +16,7 @@ class Scoreboard:
         self.questions = questions
         self.names = [category.name for category in categories]
         self.order = {name: i for i, name in enumerate(self.names)}
+        self.seats = {category.name: category.seats for category in categories}
 
     def max_scores(self) -> dict[str, int]:
         """The highest score each category can reach: the best answer of every question."""
@@ -72,20 +73,38 @@ class Scoreboard:
         return Results(players=players, categories=members)
 
     def _assign(self, shares: Mapping[str, Mapping[str, Fraction]]) -> dict[str, list[str]]:
-        """Clear winners first, then tied players by name, to the least crowded tied
-        category, then to the one declared first."""
+        """One player at a time, the most affine first (0005 §1).
+
+        Each step looks at every unplaced player's best share among the categories that
+        still have seats, and places the highest; at equal shares a player with a single
+        best category goes first, then by name. A tied player goes to the tied category with
+        the fewest members, then to the one declared first. When every seat is taken, the
+        rest go to their best category anyway.
+        """
         members: dict[str, list[str]] = {name: [] for name in self.names}
-        best = {
-            player: [name for name in self.names if share[name] == max(share.values())]
-            for player, share in shares.items()
-        }
-        for player, tops in best.items():
-            if len(tops) == 1:
-                members[tops[0]].append(player)
-        for player in sorted((p for p, tops in best.items() if len(tops) > 1), key=str.casefold):
-            target = min(best[player], key=lambda name: (len(members[name]), self.order[name]))
+        waiting = set(shares)
+        while waiting:
+            choices = [n for n in self.names if self._has_room(n, members)] or self.names
+            tops: dict[str, list[str]] = {}
+            for player in waiting:
+                best = max(shares[player][name] for name in choices)
+                tops[player] = [name for name in choices if shares[player][name] == best]
+            player = min(
+                waiting,
+                key=lambda p: (
+                    -shares[p][tops[p][0]],
+                    len(tops[p]) > 1,
+                    p.casefold(),
+                ),
+            )
+            target = min(tops[player], key=lambda name: (len(members[name]), self.order[name]))
             members[target].append(player)
+            waiting.remove(player)
         return members
+
+    def _has_room(self, name: str, members: Mapping[str, list[str]]) -> bool:
+        seats = self.seats[name]
+        return seats is None or len(members[name]) < seats
 
 
 def _points(points: Mapping[type[Category], int], name: str) -> int:

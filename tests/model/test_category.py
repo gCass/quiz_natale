@@ -13,5 +13,6 @@ class TestCategory(unittest.TestCase):
                 "emoji": "a",
                 "avatar": ["k.", ".k"],
                 "palette": {"k": "#000"},
+                "seats": None,
             },
         )

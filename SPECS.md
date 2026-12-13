@@ -1,7 +1,7 @@
 # Quiz di Natale — specs
 
 _Agreed 2026-12-12. Decisions: `.session/0001-game-design-and-setup.md`,
-`.session/0002-specs.md`, `.session/0003-r1-build.md`._
+`.session/0002-specs.md`, `.session/0003-r1-build.md`, `.session/0005-seats.md`._
 
 A party game. Guests scan a QR code on the TV and play from their phone's browser. The quiz
 is about an imaginary trip to Japan. There are no right or wrong answers: every answer gives
@@ -59,7 +59,8 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 
 - **Categories** in `content/categories.py`: one class per category, subclass of
   `Category`, with `name`, `description`, `emoji` and `avatar` (pixel art: rows of
-  characters plus a palette mapping each character to a colour; `.` is transparent).
+  characters plus a palette mapping each character to a colour; `.` is transparent), and
+  optional `seats`: how many players it takes, one per gift (default: no limit).
   `CATEGORIES` lists them; its order is the declaration order (colours, ties, reveal).
 - **Questions** in `content/questions.py`: one class per question, subclass of `Question`,
   with `text`, optional `image` and `answers`: 2–4 `Answer(text, points, image=None)`.
@@ -78,16 +79,22 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 - **Score** of a player in a category: sum of the points of their answers.
 - **Rating** in a category: `round(100 × score / max)`, where `max` is the sum over all
   questions of the highest points that category can get from one answer (0 if `max` is 0).
-- **Assignment**: the category with the highest **rating**, compared exactly (before
-  rounding), so a card's category is always the highest axis of its radar (`.session/0003`
-  §1). Ties: first every player with a single best category; then tied players in name order
-  (ignoring case), each to the tied category with the fewest members so far; if still tied,
-  the one declared first.
+- **Assignment**: one player at a time, the most affine first (`.session/0005` §1). At each
+  step, every unplaced player's best **rating** (compared exactly, before rounding) among
+  the categories that still have seats is considered, and the highest is placed. At equal
+  ratings a player with a single best category goes first, then by name (ignoring case); a
+  tied player goes to the tied category with the fewest members so far, then to the one
+  declared first. Without seat limits everyone lands in their top-rated category, so the
+  card's category is the highest axis of its radar; with limits a player can land in a
+  lower one. When every seat is taken, the remaining players go to their best category
+  anyway.
 - **Ranking inside a category**: rating in that category (high first), then the gap to the
   player's best other rating (high first), then name. The gap shown is in rating points.
 - **Player card**: avatar of the category, player name, category, big number = rating in
   their own category, radar chart with one axis per category (ratings 0–100), the rating
-  per category as a list, rank "#2 di 5".
+  per category as a list, rank "#2 di 5"; in a category with `seats`, also "🎁 Ottiene il
+  regalo #2 della categoria" (rank ≤ seats). Gift names are not in the game: the host
+  hands them out.
 - **Phone at the end**: shows "Guarda la TV" until the TV has revealed that player, then
   their card.
 - **Results file**: `results/<YYYYmmdd-HHMMSS>.json`, written when the results are
