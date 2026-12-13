@@ -68,27 +68,17 @@ class Shinjuku(Question):
     )
 
 
-class SouvenirMancato(Question):
-    text = "Il primo giorno trovi il souvenir perfetto. Non lo compri. Poi?"
+class Souvenir(Question):
+    text = "Il primo giorno trovi il souvenir perfetto. Com'è andata?"
     answers = (
         Answer("Sicuramente lo troverò dopo", points(Lucky=3)),
-        Answer("Mannaggia a chi mi ha detto che altrove si trovava", points(Lost=3)),
         Answer(
-            "È l'ultimo giorno e sto tornando a riprenderlo pregando che ci sia. "
-            "Sì, l'ho pagato tre volte tanto.",
-            points(Collector=3, Lost=1),
+            "È l'ultimo giorno e torno a riprendere il mio bellissimo nuovo BlackWarGreymon, "
+            "pregando che ci sia. Sì, l'ho pagato tre volte tanto.",
+            points(Lost=3, Collector=1),
         ),
-        Answer("Ma quale dopo: l'ho comprato subito, è un pezzo unico", points(Tea=3)),
-    )
-
-
-class Souvenir(Question):
-    text = "Il souvenir perfetto è…"
-    answers = (
+        Answer("Mannaggia a chi mi ha detto che altrove si trovava", points(Lost=2, Lucky=1)),
         Answer("Un oggetto fatto a mano, unico, un po' storto", points(Tea=3)),
-        Answer("Il pezzo raro che manca alla collezione", points(Collector=3, Otaku=1)),
-        Answer("Il mio bellissimo nuovo BlackWarGreymon", points(Lost=3)),
-        Answer("Un portafortuna del tempio: un anno intero di fortuna garantita", points(Lucky=3)),
     )
 
 
@@ -155,7 +145,7 @@ class Nara(Question):
         Answer("Mi inchino anch'io, con rispetto", points(Tea=3)),
         Answer(
             "Compro tutti i biscotti del chiosco e scappo inseguito dall'armata di cervi",
-            points(Collector=2, Lost=1),
+            points(Lucky=2, Collector=1),
         ),
         Answer("Gli parlo come in un anime", points(Otaku=2, Lost=1)),
         Answer("Un cervo mi mangia la cartina", points(Lost=3)),
@@ -179,7 +169,7 @@ class Kimono(Question):
     image = "yasaka.jpg"
     caption = "Gion, Kyoto: kimono, case da tè e la pagoda Yasaka in fondo alla salita"
     answers = (
-        Answer("Elegantissimo, foto da cartolina", points(Tea=3)),
+        Answer("Elegantissimo, foto da cartolina", points(Tea=2, Lucky=1)),
         Answer("Ne ho provati sei prima di scegliere", points(Collector=3)),
         Answer("Vestito come il personaggio di un anime", points(Otaku=3)),
         Answer("L'ho messo al contrario e nessuno me l'ha detto", points(Lost=3)),
@@ -285,6 +275,5 @@ QUESTIONS: tuple[type[Question], ...] = (
     Karaoke,
     Serata,
     GoldenGai,
-    SouvenirMancato,
     Souvenir,
 )
