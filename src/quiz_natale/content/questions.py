@@ -44,18 +44,6 @@ class DonQuijote(Question):
     )
 
 
-class Monaco(Question):
-    text = "In un tempio, un monaco ti offre una ciotola di tè. Tu…"
-    image = "monaco.jpg"
-    caption = "Tempio Kiyomizu-dera, Kyoto: i monaci al grande campanile"
-    answers = (
-        Answer("Ne ammiro le imperfezioni per dieci minuti", points(Tea=3)),
-        Answer("Chiedo se esiste anche nella versione dorata", points(Collector=3, Lost=1)),
-        Answer("Gli chiedo da che anime è uscito", points(Otaku=2, Lost=1)),
-        Answer("Esprimo un desiderio e la bevo tutta d'un fiato", points(Lucky=3)),
-    )
-
-
 class Karaoke(Question):
     text = "Al karaoke scegli…"
     image = "karaoke.jpg"
@@ -120,18 +108,6 @@ class Serata(Question):
             "Mi cago sotto, ma finisce tutto bene perché lì è normale",
             points(Lost=2, Lucky=1),
         ),
-    )
-
-
-class Partenza(Question):
-    text = "Ultimo giorno, il volo è alle 10. Alle 9 sei…"
-    answers = (
-        Answer("In una bottega di ceramiche, a contrattare in italiano", points(Tea=2, Lost=1)),
-        Answer(
-            "Seduto sulla valigia per chiuderla: dentro ci sono 14 statuette", points(Collector=3)
-        ),
-        Answer('Al negozio di hobby "solo a guardare", con tre buste in mano', points(Otaku=3)),
-        Answer("In hotel, a cercare il passaporto nel frigobar", points(Lost=3)),
     )
 
 
@@ -300,7 +276,6 @@ QUESTIONS: tuple[type[Question], ...] = (
     Nara,
     FushimiInari,
     Kimono,
-    Monaco,
     Shinkansen,
     Asakusa,
     PokemonCenter,
@@ -312,5 +287,4 @@ QUESTIONS: tuple[type[Question], ...] = (
     GoldenGai,
     SouvenirMancato,
     Souvenir,
-    Partenza,
 )
