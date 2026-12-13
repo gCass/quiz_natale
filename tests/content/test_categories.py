@@ -17,3 +17,8 @@ class TestCategories(unittest.TestCase):
                 self.assertEqual({len(row) for row in rows}, {len(rows)})
                 used = set("".join(rows)) - {"."}
                 self.assertLessEqual(used, set(category.palette))
+
+    def test_seats_are_positive_or_unlimited(self) -> None:
+        for category in CATEGORIES:
+            with self.subTest(category.name):
+                self.assertTrue(category.seats is None or category.seats > 0)

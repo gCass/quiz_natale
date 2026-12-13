@@ -73,6 +73,30 @@ class TestScoreboard(unittest.TestCase):
         self.assertEqual(player.ratings, {"A": 67, "B": 100, "C": 0})
         self.assertEqual(player.gap, 33)
 
+    def test_results_fill_seats_from_the_most_affine(self) -> None:
+        # A has one seat: Top takes it; Mid (B and C at 40%) is placed before Low (all 0%).
+        board = Scoreboard(QUESTIONS, (OneSeatA, B, C))
+        results = board.results({"Top": {0: 0, 1: 0}, "Low": {0: 0}, "Mid": {0: 0, 1: 1}})
+        self.assertEqual(results.categories, {"A": ["Top"], "B": ["Mid"], "C": ["Low"]})
+        self.assertEqual(results.players["Low"].gap, -60)  # placed below its best rating
+
+    def test_results_overflow_when_every_seat_is_taken(self) -> None:
+        board = Scoreboard(QUESTIONS, (OneSeatA, OneSeatB, OneSeatC))
+        results = board.results({"a": {}, "b": {}, "c": {}, "d": {}})
+        self.assertEqual(results.categories, {"A": ["a", "d"], "B": ["b"], "C": ["c"]})
+
+
+class OneSeatA(A):
+    seats = 1
+
+
+class OneSeatB(B):
+    seats = 1
+
+
+class OneSeatC(C):
+    seats = 1
+
 
 class Uneven(Question):
     text = "uneven"

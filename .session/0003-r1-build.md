@@ -1,11 +1,13 @@
 # 0003 — R1 build decisions
 
-_Date: 2026-12-12 · Status: accepted_
+_Date: 2026-12-12 · Status: accepted (the assignment order of §1 superseded by 0005 §1)_
 
 Decisions Claude took on its own while building R1, as the user asked ("decide on your own,
 record the ADRs"). The user reads them afterwards.
 
 ## 1. Assign and rank by rating, not raw points
+
+_Assignment order superseded by 0005 §1; comparing ratings and the ranking still hold._
 
 Supersedes the assignment rule of 0001 §2 and the ranking of 0001 §4.
 
