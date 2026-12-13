@@ -92,6 +92,20 @@ class Shinjuku(Question):
     )
 
 
+class SouvenirMancato(Question):
+    text = "Il primo giorno trovi il souvenir perfetto. Non lo compri. Poi?"
+    answers = (
+        Answer("Sicuramente lo troverò dopo", points(Lucky=3)),
+        Answer("Mannaggia a chi mi ha detto che altrove si trovava", points(Lost=3)),
+        Answer(
+            "È l'ultimo giorno e sto tornando a riprenderlo pregando che ci sia. "
+            "Sì, l'ho pagato tre volte tanto.",
+            points(Collector=3, Lost=1),
+        ),
+        Answer("Ma quale dopo: l'ho comprato subito, è un pezzo unico", points(Tea=3)),
+    )
+
+
 class Souvenir(Question):
     text = "Il souvenir perfetto è…"
     answers = (
@@ -303,6 +317,7 @@ QUESTIONS: tuple[type[Question], ...] = (
     Serata,
     GoldenGai,
     Daruma,
+    SouvenirMancato,
     Souvenir,
     Superpotere,
     Partenza,
