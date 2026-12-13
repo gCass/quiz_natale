@@ -8,6 +8,7 @@ class Question:
 
     text: ClassVar[str]
     image: ClassVar[str | None] = None
+    caption: ClassVar[str | None] = None  # one line under the image, e.g. what a place is
     answers: ClassVar[tuple[Answer, ...]]
 
     @classmethod
@@ -16,5 +17,6 @@ class Question:
         return {
             "text": cls.text,
             "image": cls.image,
+            "caption": cls.caption,
             "answers": [answer.describe() for answer in cls.answers],
         }

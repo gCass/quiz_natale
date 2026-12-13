@@ -32,6 +32,7 @@ class C(Category):
 class First(Question):
     text = "first"
     image = "first.svg"
+    caption = "the first image"
     answers = (
         Answer("to A", {A: 3, B: 0, C: 0}),
         Answer("to B", {A: 0, B: 3, C: 0}, image="b.svg"),
