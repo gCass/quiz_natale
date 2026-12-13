@@ -44,16 +44,6 @@ class DonQuijote(Question):
     )
 
 
-class Stile(Question):
-    text = "Il tuo stile di viaggio?"
-    answers = (
-        Answer("Lento, silenzioso, contemplativo", points(Tea=3, Lucky=1)),
-        Answer("Checklist alla mano: devo trovarli tutti", points(Collector=3, Otaku=1)),
-        Answer("Solo posti visti negli anime", points(Otaku=3)),
-        Answer("Seguo chi sembra sapere dove va", points(Lucky=2, Lost=1)),
-    )
-
-
 class Monaco(Question):
     text = "In un tempio, un monaco ti offre una ciotola di tè. Tu…"
     image = "monaco.jpg"
@@ -268,7 +258,7 @@ class DisneySea(Question):
             points(Lost=2, Collector=1),
         ),
         Answer(
-            "Faccio la giostra di 20.000 leghe sotto i mari contando i metri per cui scendiamo",
+            "Faccio la giostra di 20.000 leghe sotto i mari contando i metri che scendiamo nella giostra",
             points(Otaku=2, Lost=1),
         ),
         Answer(
@@ -304,7 +294,6 @@ class HarryPotter(Question):
 
 QUESTIONS: tuple[type[Question], ...] = (
     Atterraggio,
-    Stile,
     Dotonbori,
     Universal,
     DonQuijote,
