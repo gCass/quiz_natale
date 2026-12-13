@@ -23,7 +23,10 @@
   form button { font-size: 1.3rem; padding: 0.8rem; }
   .qhead { color: var(--muted); font-family: var(--dot); }
   .qtext { font-family: var(--dot); font-size: 1.45rem; line-height: 1.3; margin: 0.4rem 0 1rem; }
-  .qimage { width: 9rem; height: 9rem; display: block; margin: 0 auto 1rem; }
+  .qfigure { margin: 0 0 1rem; }
+  .qimage { display: block; margin: 0 auto; }
+  .qimage.pixel { width: 9rem; height: 9rem; }
+  .qimage.photo { width: 100%; max-height: 11rem; }
   .choices { display: grid; gap: 0.8rem; }
   .choices.tiles { grid-template-columns: 1fr 1fr; }
   .choice {
@@ -146,7 +149,7 @@ function questionView() {
         disabled: !open && state.my_answer !== i,
         onclick: () => open && conn.send({ type: "answer", question: q.index, answer: i }),
       },
-      a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: "pixel" }) : el("span", { class: "letter" }, "ABCD"[i]),
+      a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: imageClass(a.image) }) : el("span", { class: "letter" }, "ABCD"[i]),
       el("span", {}, a.text),
     ),
   );
@@ -162,7 +165,7 @@ function questionView() {
     {},
     el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`),
     el("div", { class: "qtext" }, q.text),
-    q.image ? el("img", { src: `/static/img/${q.image}`, alt: "", class: "qimage pixel" }) : null,
+    questionImage(q),
     el("div", { class: `choices ${tiles ? "tiles" : ""}` }, choices),
     el("p", { class: "note" }, note),
   );

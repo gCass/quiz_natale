@@ -81,7 +81,7 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
 Built so far:
 
 - `model/`: `Category` (optional `seats`, one per gift), `Question` (declarative bases with
-  `describe()` for the pages),
+  `describe()` for the pages; optional `image` and `caption`),
   `Answer` (text, points per category, image), `Player` (name, token, answers),
   `Scoreboard` (scores, exact `shares` of each category's maximum; places players one at a
   time, most affine first, in categories with seats left, then ranks by share →
@@ -120,7 +120,9 @@ Built so far:
 - `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids, `seats`) and
   `content/questions.py` (`QUESTIONS`; on the friends' branch, answers use the
   `points(Tea=3, Lucky=1)` helper). Placeholder images in `static/img/` (pixel-art
-  SVGs). Ruff's `RUF012` is off: declarative classes hold dict literals.
+  SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`;
+  on the friends' branch, Wikimedia Commons photos credited in `static/img/CREDITS.md`).
+  Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests
 
