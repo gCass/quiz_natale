@@ -144,9 +144,9 @@ class Partenza(Question):
 
 
 class Dotonbori(Question):
-    text = "Prima sera a Osaka, a Dōtonbori: granchio gigante, omino che corre, folla. Cosa fai?"
+    text = "Prima sera a Osaka, a Dotonbori: granchio gigante, omino che corre, folla. Cosa fai?"
     image = "dotonbori.jpg"
-    caption = "Dōtonbori, Osaka: canale, insegne al neon e cibo di strada"
+    caption = "Dotonbori, Osaka: canale, insegne al neon e cibo di strada"
     answers = (
         Answer("Mi siedo sul canale a guardare le luci", points(Tea=3)),
         Answer("Takoyaki da ogni banco, per confrontarli", points(Collector=3)),
