@@ -57,7 +57,7 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         state = self.tv.last("view_state")
         self.assertEqual((state["phase"], state["host"]), ("lobby", True))
         self.assertEqual(state["join_url"], "http://host:8765/play")
-        self.assertEqual([c["name"] for c in state["categories"]], ["W", "X", "Y", "Z"])
+        self.assertEqual([c["name"] for c in state["categories"]], [c.name for c in CATEGORIES])
 
     async def test_remove_viewer(self) -> None:
         await self.game.add_viewer(self.tv, True)
@@ -228,7 +228,7 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(page.last("player_state")["categories"])
         await self.host("advance")
         self.assertEqual(page.last("player_state")["card"]["name"], "Ann")
-        self.assertEqual(len(page.last("player_state")["categories"]), 4)
+        self.assertEqual(len(page.last("player_state")["categories"]), len(CATEGORIES))
 
     async def test_player_state_before_joining(self) -> None:
         state = self.game.player_state(None)
