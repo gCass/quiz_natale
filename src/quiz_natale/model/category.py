@@ -5,15 +5,13 @@ class Category:
     """A tier players end up in (`SPECS.md` §4–5). Declare one subclass per tier in
     `content/categories.py`: the podium places first, then the groups after the podium.
 
-    `avatar` is pixel art: rows of equal length, one character per pixel; `palette` maps
-    each character to a CSS colour, and `.` is a transparent pixel.
+    `avatar` is the name of an SVG file in `static/img/tiers/`.
     """
 
     name: ClassVar[str]
     description: ClassVar[str]
     emoji: ClassVar[str]
-    avatar: ClassVar[tuple[str, ...]]
-    palette: ClassVar[dict[str, str]]
+    avatar: ClassVar[str]
 
     @classmethod
     def describe(cls) -> dict[str, Any]:
@@ -22,6 +20,5 @@ class Category:
             "name": cls.name,
             "description": cls.description,
             "emoji": cls.emoji,
-            "avatar": list(cls.avatar),
-            "palette": dict(cls.palette),
+            "avatar": cls.avatar,
         }

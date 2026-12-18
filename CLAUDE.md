@@ -73,14 +73,14 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
 - `content/`: data edited by hand: categories, questions and answers as declarative
   classes.
 - `static/`: pages in plain HTML/JS, no build step, no external resources (the network may
-  have no internet): system font plus the bundled pixel font. Text from players is set
+  have no internet): system fonts only. Text from players is set
   with `textContent`, never `innerHTML`. Phones drop
   the WebSocket when the screen locks: pages reconnect and the server resends the whole
   state on connect.
 
 Built so far:
 
-- `model/`: `Category` (a tier: name, description, emoji, pixel avatar), `Question`
+- `model/`: `Category` (a tier: name, description, emoji, avatar SVG file), `Question`
   (declarative bases with `describe()` for the pages, which never carries the correct
   answer; `correct()`, optional `image` and `caption`, `source` for the host's slides),
   `Answer` (text, `correct`, image), `Player` (name, token, answers), `Scoreboard` (1 point
@@ -110,18 +110,18 @@ Built so far:
   leaderboard in one column up to `BOARD_ROWS` = 9, else two; host buttons and Space / →
   only when `host`), `player.html` (name, waiting, answers as buttons or image tiles,
   ✓ / ✗ when closed, result; token and name in `localStorage`), shared `common.js` (`el`,
-  pixel `avatar`, `ROBOT` lobby avatar, `COLORS` per tier, `energyBar`, `resultCard`,
-  `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (8-bit synthwave
-  look, `.session/0006-trivia.md` §7–8); the DotGothic16 font (OFL) in `static/fonts/`.
+  `avatar` (an `<img>` from `static/img/tiers/`), `ROBOT` lobby avatar, `COLORS` per tier, `energyBar`, `resultCard`,
+  `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (light, futuristic
+  look, `.session/0006-trivia.md` §9; the synthwave look is the tag `tema-synthwave`).
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
   checks the leaderboard, the results file and every phone's result; each fake screen is read by its own task
   (`Screen`). `--stop-at <phase>` leaves the game in a phase to look at the pages;
   `--lazy N` adds phones that never read. Run it on the host, as host commands count only
   from localhost.
-- `content/categories.py` (`CATEGORIES`: 6 tiers, original robot avatars as 16×16
-  character grids) and `content/questions.py` (`QUESTIONS`: 10 questions, each with a
-  checked `source`). Pixel-art images in `static/img/` (SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
+- `content/categories.py` (`CATEGORIES`: 6 tiers, original vector robots in
+  `static/img/tiers/`) and `content/questions.py` (`QUESTIONS`: 10 questions, each with a
+  checked `source`). Vector images in `static/img/` (SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
   Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests

@@ -1,13 +1,12 @@
 // Shared helpers for the TV and the player page. Text always goes in with textContent.
 
-const SVG = "http://www.w3.org/2000/svg";
 // One per tier, in declaration order: gold, silver, bronze, then the groups.
-const COLORS = ["#ffd319", "#e6e9ff", "#ff9a52", "#2de2e6", "#ff71ce", "#b967ff"];
+const COLORS = ["#d99a00", "#7c8aa5", "#c2662d", "#4f46e5", "#0891b2", "#9333ea"];
 
 /** Element with attributes and children (strings become text nodes). */
-// SVGs are pixel art, scaled without smoothing; other images are photos.
+// SVGs are drawings, shown square; other images are photos.
 function imageClass(name) {
-  return name.endsWith(".svg") ? "pixel" : "photo";
+  return name.endsWith(".svg") ? "drawing" : "photo";
 }
 
 // The question's image with its caption, or null.
@@ -36,66 +35,28 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-function svg(tag, attrs = {}) {
-  const node = document.createElementNS(SVG, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  return node;
-}
-
 /** Colour of a category, by its position in the declaration order. */
 function colorOf(categories, name) {
   const index = categories.findIndex((c) => c.name === name);
   return COLORS[Math.max(index, 0) % COLORS.length];
 }
 
-/** Pixel-art robot shown for players in the lobby. */
-const ROBOT = {
-  name: "?",
-  palette: { k: "#0a0318", s: "#e6e9ff", g: "#9a94c4", c: "#2de2e6", y: "#ff2fa0" },
-  avatar: [
-    "....kk....",
-    "....yk....",
-    "..kkkkkk..",
-    ".kssssssk.",
-    ".kskckcsk.",
-    ".kssssssk.",
-    "..kkkkkk..",
-    ".kggggggk.",
-    "kkgkkkkgkk",
-    ".kkk..kkk.",
-  ],
-};
+/** Robot shown for players in the lobby. */
+const ROBOT = { name: "Robot", avatar: "robot.svg" };
 
 function categoryOf(categories, name) {
   return categories.find((c) => c.name === name);
 }
 
-/** A category's pixel-art avatar as SVG (one rect per horizontal run of a colour). */
+/** A tier's robot (or the lobby robot) as an image of the given size. */
 function avatar(category, size) {
-  const rows = category.avatar;
-  const width = Math.max(...rows.map((r) => r.length));
-  const node = svg("svg", {
-    viewBox: `0 0 ${width} ${rows.length}`,
+  return el("img", {
+    src: `/static/img/tiers/${category.avatar}`,
     width: size,
     height: size,
-    "shape-rendering": "crispEdges",
+    alt: category.name,
     class: "avatar",
-    role: "img",
-    "aria-label": category.name,
   });
-  rows.forEach((row, y) => {
-    let x = 0;
-    while (x < row.length) {
-      const ch = row[x];
-      let end = x + 1;
-      while (end < row.length && row[end] === ch) end++;
-      if (ch !== "." && category.palette[ch]) {
-        node.append(svg("rect", { x, y, width: end - x, height: 1, fill: category.palette[ch] }));
-      }
-      x = end;
-    }
-  });
-  return node;
 }
 
 /** "3°": a leaderboard position. */

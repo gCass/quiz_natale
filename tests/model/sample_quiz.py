@@ -13,8 +13,7 @@ def _tier(name: str) -> type[Category]:
             "name": name,
             "description": name.lower(),
             "emoji": name,
-            "palette": {"k": "#000"},
-            "avatar": ("k.", ".k"),
+            "avatar": f"{name.lower()}.svg",
         },
     )
 

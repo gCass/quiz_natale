@@ -11,8 +11,8 @@ Wi-Fi. No internet is needed during the game.
 
 ## Edit the quiz
 
-- Tiers: `src/quiz_natale/content/categories.py`. Name, description, emoji and the 16×16
-  pixel-art avatar (one character per pixel, `.` transparent, colours in `palette`).
+- Tiers: `src/quiz_natale/content/categories.py`. Name, description, emoji and the avatar:
+  an SVG file in `src/quiz_natale/static/img/tiers/`.
   `CATEGORIES` sets the order: 1st, 2nd, 3rd place, then the groups after the podium.
 - Questions: `src/quiz_natale/content/questions.py`. 2–4 answers, exactly one with
   `correct=True` (true/false: "Vero" and "Falso"), and `source`, the paper for your slides.
