@@ -51,7 +51,12 @@
   .answer img { width: 4.5rem; height: 4.5rem; }
   .answer .text { flex: 1; position: relative; }
   .answer .bar { position: absolute; inset: 0 auto 0 0; background: rgba(45, 226, 230, 0.16); transition: width 0.6s; }
-  .answer.correct .bar { background: rgba(61, 255, 168, 0.25); }
+  /* Closed question: the right answer filled in mint, the others dimmed. */
+  .answer.correct { background: var(--good); color: var(--edge); }
+  .answer.correct .letter { color: var(--edge); }
+  .answer.correct .bar { background: rgba(10, 3, 24, 0.12); }
+  .answer.dim { opacity: 0.45; }
+  .answer .mark { font-family: var(--dot); font-size: 2.4rem; position: relative; }
   .answer .count { font-family: var(--dot); font-size: 2rem; position: relative; }
   .status { margin-top: 2rem; font-size: 1.3rem; }
   .qhead .status { margin: 0 0 0 auto; color: var(--text); font-family: var(--body); }
@@ -177,11 +182,12 @@ function questionView() {
     const count = closed ? state.counts[i] : 0;
     return el(
       "div",
-      { class: `answer panel ${closed && i === state.correct ? "correct" : ""}` },
+      { class: `answer panel ${closed ? (i === state.correct ? "correct" : "dim") : ""}` },
       closed ? el("div", { class: "bar", style: `width: ${total ? (100 * count) / total : 0}%` }) : null,
       el("span", { class: "letter" }, "ABCD"[i]),
       a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: imageClass(a.image) }) : null,
       el("span", { class: "text" }, a.text),
+      closed && i === state.correct ? el("span", { class: "mark" }, "✓") : null,
       closed ? el("span", { class: "count" }, String(count)) : null,
     );
   });
