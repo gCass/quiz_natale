@@ -114,9 +114,10 @@ the podium and the full leaderboard, and every player gets a tier.
 ## 7. Style
 
 - 8-bit robot-action look, inspired by the Mega Man games but with original art only: no
-  names, characters, sprites or logos from existing games. Dark blue background, light
-  text, cyan accent and yellow highlight, chunky pixel borders, faint scanlines; the
-  question number as a segmented energy bar.
+  names, characters, sprites or logos from existing games. Synthwave palette: deep purple
+  background with a sunset and a magenta perspective grid, light text, cyan neon frames,
+  magenta highlight, chunky pixel borders, faint scanlines; the question number as a
+  segmented energy bar.
 - Pixel art: tier avatars (original robots), the lobby robot, placeholder images, and a
   pixel font (DotGothic16, SIL Open Font License, bundled in `static/fonts/`) for titles
   and numbers; body text in the system font. Everything works without internet.

@@ -2,7 +2,7 @@
 
 const SVG = "http://www.w3.org/2000/svg";
 // One per tier, in declaration order: gold, silver, bronze, then the groups.
-const COLORS = ["#f6c431", "#d7deea", "#d98a4e", "#3c8dff", "#5cc45a", "#b78cff"];
+const COLORS = ["#ffd319", "#e6e9ff", "#ff9a52", "#2de2e6", "#ff71ce", "#b967ff"];
 
 /** Element with attributes and children (strings become text nodes). */
 // SVGs are pixel art, scaled without smoothing; other images are photos.
@@ -51,7 +51,7 @@ function colorOf(categories, name) {
 /** Pixel-art robot shown for players in the lobby. */
 const ROBOT = {
   name: "?",
-  palette: { k: "#0b1026", s: "#d7deea", g: "#8b97ad", c: "#3cdcff", y: "#f6c431" },
+  palette: { k: "#0a0318", s: "#e6e9ff", g: "#9a94c4", c: "#2de2e6", y: "#ff2fa0" },
   avatar: [
     "....kk....",
     "....yk....",

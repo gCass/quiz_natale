@@ -90,6 +90,8 @@ and CI runs on it.
 
 ## 7. Look: 8-bit robot action, original art
 
+_Colours superseded by 0006 §8._
+
 Supersedes the style of 0002 §6 for R2.
 
 **Problem.** The user asked for a theme based on Mega Man, Gundam and Digimon, then chose
@@ -101,3 +103,18 @@ logos from those games; Claude explained it builds homages of a genre, not copie
 specific game.
 
 **Why.** Guests recognise the mood; the pages do not reproduce someone else's game.
+
+## 8. Synthwave palette
+
+Supersedes the colours of §7; the rest of §7 (8-bit style, original art) stays.
+
+**Problem.** After playing a test game, the user liked the 8-bit, nerdy style but not the
+dark blue, cyan and yellow palette.
+
+**Decision.** Claude proposed five palettes; the user chose synthwave: deep purple
+background with a sunset and a magenta perspective grid, cyan neon frames, magenta
+highlight and buttons, mint for right answers, orange for wrong ones. Tier colours stay
+gold, silver and bronze for the podium, then cyan, pink and purple; robots, images and the
+QR code follow the same palette.
+
+**Why.** "More party, less lab": the mood suits an evening game.

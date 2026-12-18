@@ -1,5 +1,5 @@
-/* Shared style: 8-bit robot action. Dark blue, cyan accent, yellow highlight, chunky pixel
-   borders, faint scanlines. Original look; no external resources. */
+/* Shared style: 8-bit synthwave. Deep purple, cyan neon frames, magenta highlight, a sunset
+   with a perspective grid, faint scanlines. Original look; no external resources. */
 
 @font-face {
   font-family: "Dot";
@@ -8,17 +8,17 @@
 }
 
 :root {
-  --bg: #0b1433;
-  --panel: #14245c;
-  --text: #eef6ff;
-  --muted: #93a9d9;
-  --line: #2a4690;
-  --edge: #050a1c;
-  --frame: #bfe3ff;
-  --accent: #3cdcff;
-  --hi: #ffd23f;
-  --good: #5cdc6a;
-  --bad: #ff5a5a;
+  --bg: #170a2e;
+  --panel: #2a1150;
+  --text: #fdf2ff;
+  --muted: #c4a3e3;
+  --line: #5a2d8c;
+  --edge: #0a0318;
+  --frame: #2de2e6;
+  --accent: #2de2e6;
+  --hi: #ff2fa0;
+  --good: #3dffa8;
+  --bad: #ff7a3d;
   --pixel: 3px;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --dot: "Dot", ui-monospace, monospace;
@@ -26,17 +26,43 @@
 
 * { box-sizing: border-box; }
 
-html, body {
-  margin: 0;
-  color: var(--text);
-  font-family: var(--body);
+/* The background sits on html only, so the grid below can go between it and the page. */
+html {
+  min-height: 100%;
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at top, #16296a, var(--bg) 70%) fixed;
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #0d0221 0%, var(--bg) 45%, #3b0f5c 80%, #7a1a6e 100%) fixed;
   background-color: var(--bg);
 }
 
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--body);
+}
+
+/* Neon floor: a magenta grid in perspective, fading towards the horizon. */
+body::before {
+  content: "";
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 38vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 47, 160, 0.45) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 47, 160, 0.45) 2px, transparent 2px);
+  background-size: 64px 64px;
+  transform: perspective(260px) rotateX(58deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+}
+
 h1, h2, h3, .dot { font-family: var(--dot); font-weight: normal; letter-spacing: 0.02em; }
+h1, h2 { text-shadow: 0 0 0.35em rgba(255, 47, 160, 0.8); }
 
 /* A small blinking status light in the header. */
 .led {
@@ -52,7 +78,7 @@ h1, h2, h3, .dot { font-family: var(--dot); font-weight: normal; letter-spacing:
 .panel {
   background: var(--panel);
   border: var(--pixel) solid var(--frame);
-  box-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--edge);
+  box-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--edge), 0 0 14px rgba(45, 226, 230, 0.3);
 }
 
 .muted { color: var(--muted); }
@@ -68,7 +94,7 @@ button {
   cursor: pointer;
 }
 button:active { transform: translate(var(--pixel), var(--pixel)); box-shadow: none; }
-button.primary { background: var(--hi); color: var(--edge); border-color: var(--edge); }
+button.primary { background: var(--hi); color: var(--text); border-color: var(--edge); box-shadow: var(--pixel) var(--pixel) 0 var(--edge), 0 0 14px rgba(255, 47, 160, 0.6); }
 button:disabled { opacity: 0.4; cursor: default; }
 
 .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -97,7 +123,7 @@ button:disabled { opacity: 0.4; cursor: default; }
   bottom: 1.5rem;
   transform: translateX(-50%);
   background: var(--hi);
-  color: var(--edge);
+  color: var(--text);
   padding: 0.6em 1.2em;
   font-family: var(--dot);
   z-index: 10;

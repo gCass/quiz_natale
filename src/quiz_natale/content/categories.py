@@ -8,18 +8,18 @@ character must be in the palette. Original robots drawn for this project.
 
 from quiz_natale.model.category import Category
 
-K = "#0b1026"
-W = "#f4f8ff"
-CYAN = "#3cdcff"
-VISOR = "#16204a"
-RED = "#e8433a"
+K = "#0a0318"
+W = "#fdf2ff"
+CYAN = "#2de2e6"
+VISOR = "#2a0f4a"
+RED = "#ff3b5c"
 
 
 class Primo(Category):
     name = "Modello di Frontiera"
     description = "Primo posto: ha risposto come un paper peer-reviewed."
     emoji = "🥇"
-    palette = {"k": K, "y": "#f6c431", "o": "#b9801a", "d": VISOR, "c": CYAN, "r": RED, "w": W}
+    palette = {"k": K, "y": "#ffd319", "o": "#c48a12", "d": VISOR, "c": CYAN, "r": RED, "w": W}
     avatar = (
         "...k....k....k..",
         "..kyk..kyk..kyk.",
@@ -44,7 +44,7 @@ class Secondo(Category):
     name = "Fine-Tuned"
     description = "Secondo posto: specializzato, preciso, a un passo dalla vetta."
     emoji = "🥈"
-    palette = {"k": K, "s": "#d7deea", "g": "#8b97ad", "d": VISOR, "c": CYAN, "w": W}
+    palette = {"k": K, "s": "#e6e9ff", "g": "#9a94c4", "d": VISOR, "c": CYAN, "w": W}
     avatar = (
         "..k..........k..",
         ".kck........kck.",
@@ -69,7 +69,7 @@ class Terzo(Category):
     name = "Pre-Trained"
     description = "Terzo posto: sa un po' di tutto, e si vede."
     emoji = "🥉"
-    palette = {"k": K, "b": "#d98a4e", "n": "#9a5a2c", "d": VISOR, "c": CYAN, "w": W, "r": RED}
+    palette = {"k": K, "b": "#ff9a52", "n": "#b8582a", "d": VISOR, "c": CYAN, "w": W, "r": RED}
     avatar = (
         ".......kk.......",
         "......krrk......",
@@ -96,12 +96,12 @@ class Addestramento(Category):
     emoji = "🏋️"
     palette = {
         "k": K,
-        "b": "#2f7df6",
-        "n": "#1a4fb0",
+        "b": "#2de2e6",
+        "n": "#178f9a",
         "d": VISOR,
         "c": CYAN,
         "w": W,
-        "y": "#f6c431",
+        "y": "#ffd319",
     }
     avatar = (
         "................",
@@ -129,8 +129,8 @@ class Overfitting(Category):
     emoji = "📚"
     palette = {
         "k": K,
-        "g": "#5cc45a",
-        "e": "#2f8a3c",
+        "g": "#ff71ce",
+        "e": "#c23f95",
         "d": VISOR,
         "w": W,
         "c": CYAN,
@@ -160,7 +160,7 @@ class Allucinazione(Category):
     name = "Allucinazione"
     description = "Risponde con grande sicurezza. A caso."
     emoji = "🌀"
-    palette = {"k": K, "p": "#9b5cf6", "q": "#6a35c0", "w": W, "c": CYAN, "m": "#f45cb4"}
+    palette = {"k": K, "p": "#b967ff", "q": "#7b3fc4", "w": W, "c": CYAN, "m": "#ff71ce"}
     avatar = (
         "......kkk.......",
         ".....kmmk.......",
