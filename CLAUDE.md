@@ -80,16 +80,17 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
 
 Built so far:
 
-- `model/`: `Category` (optional `seats`, one per gift), `Question` (declarative bases with
-  `describe()` for the pages; optional `image` and `caption`),
-  `Answer` (text, points per category, image), `Player` (name, token, answers),
-  `Scoreboard` (scores, exact `shares` of each category's maximum; places players one at a
-  time, most affine first, in categories with seats left, then ranks by share →
-  `Results` of `PlayerResult`, gap in rating points; `.session/0005-seats.md`), `Slide` (one
-  reveal screen), `QuizError` (Italian message for the user), `types.py` (`Phase`,
-  `SlideKind`). `Quiz` holds one game: `join` / `by_token` / `remove`,
-  `start`, `answer`, `advance` (the host's **Avanti** for every phase), `new_game`, and
-  reads `counts`, `missing`, `revealed`, `report` (the results file).
+- `model/`: `Category` (a tier: name, description, emoji, pixel avatar), `Question`
+  (declarative bases with `describe()` for the pages, which never carries the correct
+  answer; `correct()`, optional `image` and `caption`, `source` for the host's slides),
+  `Answer` (text, `correct`, image), `Player` (name, token, answers), `Scoreboard` (1 point
+  per correct answer, competition ranking with no tie-break, at most `PODIUM` = 3 players on
+  the podium, the rest split by position into the groups; `.session/0006-trivia.md`
+  §3–4) → `Results` (`PlayerResult`s in leaderboard order, `members(tier)`), `QuizError`
+  (Italian message for the user), `types.py` (`Phase`). `Quiz` holds one game: `join` /
+  `by_token` / `remove`, `start`, `answer`, `advance` (the host's **Avanti** for every
+  phase), `new_game`; `slides` are the podium places to reveal, 3rd to 1st; reads `counts`,
+  `missing`, `report` (the results file).
 - `services/`: `Hub` (TV sockets with their host flag, player pages by token; a newer page
   of the same player closes the older with code 4000; `send` ignores closed sockets and
   closes a page whose send takes over `SEND_TIMEOUT` = 2 s with code 4001,
@@ -97,29 +98,30 @@ Built so far:
   `Game` (applies host commands `advance` / `remove` / `new_game` and phone messages
   `hello` / `join` / `answer` to the `Quiz`, then `push()`es the whole state: `view_state`
   to every TV, `player_state` to every page; writes `results/<YYYYmmdd-HHMMSS>.json` when
-  the results are computed, `-2`, `-3` … if the name exists). Phones get `categories`
-  only with their card. `Socket` is the protocol both use.
+  the results are computed, `-2`, `-3` … if the name exists). `correct` is sent only
+  while a question is closed; phones get their `result` (and `categories`) only once the
+  leaderboard is on. `Socket` is the protocol both use.
 - `controllers/`: `app.py` (`create_app(results_dir, public_url, host_addresses)`, pages at
   `/` and `/play`, `/static`, `/qr.svg` with `segno`, `lan_ip()`, `quiz-server`'s `main()`),
   `view_socket.py` (`/ws/view`; host = client address in `host_addresses`, default
   localhost), `play_socket.py` (`/ws/play`).
-- `static/`: `viewer.html` (TV: lobby with QR and player chips, question with answer bars
-  when closed, reveal slides, summary; host buttons and Space / → only when `host`),
-  `player.html` (name, waiting, answers as buttons or image tiles, card; token and name in
-  `localStorage`), shared `common.js` (`el`, pixel `avatar`, `TRAVELLER` lobby avatar,
-  `radar`, `playerCard` (with "Ottiene il regalo #N" when the category has seats),
-  `connect` with 2 s reconnect, stop on close code 4000) and
-  `style.css`; the
-  DotGothic16 font (OFL) in `static/fonts/`.
+- `static/`: `viewer.html` (TV: lobby with QR and robot chips, question with an energy bar,
+  answer bars and the correct answer when closed, one podium slide per place, the
+  leaderboard in one column up to `BOARD_ROWS` = 9, else two; host buttons and Space / →
+  only when `host`), `player.html` (name, waiting, answers as buttons or image tiles,
+  ✓ / ✗ when closed, result; token and name in `localStorage`), shared `common.js` (`el`,
+  pixel `avatar`, `ROBOT` lobby avatar, `COLORS` per tier, `energyBar`, `resultCard`,
+  `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (dark blue 8-bit
+  look, `.session/0006-trivia.md` §7); the DotGothic16 font (OFL) in `static/fonts/`.
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
-  checks the results file and every phone's card; each fake screen is read by its own task
+  checks the leaderboard, the results file and every phone's result; each fake screen is read by its own task
   (`Screen`). `--stop-at <phase>` leaves the game in a phase to look at the pages;
   `--lazy N` adds phones that never read. Run it on the host, as host commands count only
   from localhost.
-- `content/categories.py` (`CATEGORIES`, avatars as 16×16 character grids) and
-  `content/questions.py` (`QUESTIONS`). Placeholder images in `static/img/` (pixel-art
-  SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
+- `content/categories.py` (`CATEGORIES`: 6 tiers, original robot avatars as 16×16
+  character grids) and `content/questions.py` (`QUESTIONS`: 10 questions, each with a
+  checked `source`). Pixel-art images in `static/img/` (SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
   Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests
@@ -129,14 +131,14 @@ Built so far:
 - Written with `unittest`, run with `pytest`: one `TestCase` per file, named after the class
   (`TestQuiz`) or, for function-only files, after the file. At least one
   `test_<method>_<case>` per public method or function; `self.subTest` for repeated cases.
-- Data-only files are not tested beyond checks for hand-editing mistakes (e.g. every answer
-  gives points to known categories).
+- Data-only files are not tested beyond checks for hand-editing mistakes (e.g. exactly one
+  correct answer per question).
 - Endless loops and CLI `main()`s are not unit-tested. Async code uses
   `IsolatedAsyncioTestCase`. Model tests pass `now` as plain numbers; services take a fake
   clock. Fakes sit next to their tests; controllers are tested with FastAPI's `TestClient`.
 - Test helpers are imported by bare module name (`from sample_quiz import ...`), as pytest
   puts the test folder on the path; give them unique names. `tests/model/sample_quiz.py`
-  is a small quiz (3 categories, 2 questions) for the model tests;
+  is a small quiz (6 tiers, 4 questions, `answers_scoring(n)`) for the model tests;
   `tests/services/fake_socket.py` records what the server sends (`broken` / `stalled`
   for a closed socket or one that never finishes a send). Controller tests use
   FastAPI's `TestClient` (needs `httpx2`), which connects as `"testclient"`.

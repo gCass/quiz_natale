@@ -1,18 +1,17 @@
 import unittest
 
-from sample_quiz import A
+from sample_quiz import GOLD
 
 
 class TestCategory(unittest.TestCase):
     def test_describe_gives_what_the_pages_draw(self) -> None:
         self.assertEqual(
-            A.describe(),
+            GOLD.describe(),
             {
-                "name": "A",
-                "description": "a",
-                "emoji": "a",
+                "name": "Gold",
+                "description": "gold",
+                "emoji": "Gold",
                 "avatar": ["k.", ".k"],
                 "palette": {"k": "#000"},
-                "seats": None,
             },
         )

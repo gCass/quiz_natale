@@ -1,32 +1,26 @@
-"""A small quiz for the model tests: three categories, two questions."""
+"""A small quiz for the model tests: 3 podium tiers, 3 groups, 4 questions (scores 0–4)."""
 
 from quiz_natale.model.answer import Answer
 from quiz_natale.model.category import Category
 from quiz_natale.model.question import Question
 
 
-class A(Category):
-    name = "A"
-    description = "a"
-    emoji = "a"
-    palette = {"k": "#000"}
-    avatar = ("k.", ".k")
+def _tier(name: str) -> type[Category]:
+    return type(
+        name,
+        (Category,),
+        {
+            "name": name,
+            "description": name.lower(),
+            "emoji": name,
+            "palette": {"k": "#000"},
+            "avatar": ("k.", ".k"),
+        },
+    )
 
 
-class B(Category):
-    name = "B"
-    description = "b"
-    emoji = "b"
-    palette = {"k": "#000"}
-    avatar = ("k.", ".k")
-
-
-class C(Category):
-    name = "C"
-    description = "c"
-    emoji = "c"
-    palette = {"k": "#000"}
-    avatar = ("k.", ".k")
+GOLD, SILVER, BRONZE = _tier("Gold"), _tier("Silver"), _tier("Bronze")
+HIGH, MID, LOW = _tier("High"), _tier("Mid"), _tier("Low")
 
 
 class First(Question):
@@ -34,19 +28,37 @@ class First(Question):
     image = "first.svg"
     caption = "the first image"
     answers = (
-        Answer("to A", {A: 3, B: 0, C: 0}),
-        Answer("to B", {A: 0, B: 3, C: 0}, image="b.svg"),
-        Answer("to C", {A: 0, B: 0, C: 3}),
+        Answer("wrong"),
+        Answer("right", correct=True, image="b.svg"),
+        Answer("also wrong"),
     )
+    source = "a paper"
 
 
 class Second(Question):
     text = "second"
-    answers = (
-        Answer("mostly A", {A: 2, B: 1, C: 0}),
-        Answer("B and C", {A: 0, B: 2, C: 2}),
-    )
+    answers = (Answer("Vero", correct=True), Answer("Falso"))
+    source = "another paper"
 
 
-CATEGORIES: tuple[type[Category], ...] = (A, B, C)
-QUESTIONS: tuple[type[Question], ...] = (First, Second)
+class Third(Question):
+    text = "third"
+    answers = (Answer("a", correct=True), Answer("b"))
+    source = "a post"
+
+
+class Fourth(Question):
+    text = "fourth"
+    answers = (Answer("a"), Answer("b"), Answer("c"), Answer("d", correct=True))
+    source = "a book"
+
+
+CATEGORIES: tuple[type[Category], ...] = (GOLD, SILVER, BRONZE, HIGH, MID, LOW)
+QUESTIONS: tuple[type[Question], ...] = (First, Second, Third, Fourth)
+RIGHT = [1, 0, 0, 3]  # the correct answer of each question
+WRONG = [0, 1, 1, 0]
+
+
+def answers_scoring(score: int) -> dict[int, int]:
+    """Answers to every question, the first `score` of them right."""
+    return {q: RIGHT[q] if q < score else WRONG[q] for q in range(len(QUESTIONS))}

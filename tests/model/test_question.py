@@ -1,10 +1,15 @@
 import unittest
 
-from sample_quiz import First, Second
+from sample_quiz import First, Fourth, Second
 
 
 class TestQuestion(unittest.TestCase):
-    def test_describe_lists_the_answers(self) -> None:
+    def test_correct_is_the_index_of_the_right_answer(self) -> None:
+        for question, index in ((First, 1), (Second, 0), (Fourth, 3)):
+            with self.subTest(question.__name__):
+                self.assertEqual(question.correct(), index)
+
+    def test_describe_lists_the_answers_without_the_correct_one(self) -> None:
         self.assertEqual(
             First.describe(),
             {
@@ -12,9 +17,9 @@ class TestQuestion(unittest.TestCase):
                 "image": "first.svg",
                 "caption": "the first image",
                 "answers": [
-                    {"text": "to A", "image": None},
-                    {"text": "to B", "image": "b.svg"},
-                    {"text": "to C", "image": None},
+                    {"text": "wrong", "image": None},
+                    {"text": "right", "image": "b.svg"},
+                    {"text": "also wrong", "image": None},
                 ],
             },
         )

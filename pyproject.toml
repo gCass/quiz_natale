@@ -1,7 +1,7 @@
 [project]
 name = "quiz-natale"
 version = "0.1.0"
-description = "Christmas party quiz: players answer on their phones and get sorted into categories."
+description = "Party quiz: players answer on their phones and end on a leaderboard with tiers."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

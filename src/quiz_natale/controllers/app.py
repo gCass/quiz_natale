@@ -26,7 +26,7 @@ def create_app(
     results_dir: Path, public_url: str, host_addresses: frozenset[str] = LOCALHOST
 ) -> FastAPI:
     """The app with a fresh game. Host commands are accepted only from `host_addresses`."""
-    app = FastAPI(title="Quiz di Natale")
+    app = FastAPI(title="Viaggiando con gli LLM")
     join_url = f"{public_url.rstrip('/')}/play"
     app.state.game = Game(Quiz(QUESTIONS, CATEGORIES), Hub(), results_dir, join_url)
     app.state.host_addresses = host_addresses
@@ -46,7 +46,7 @@ def create_app(
     async def qr() -> Response:
         buffer = io.BytesIO()
         segno.make(join_url, error="m").save(
-            buffer, kind="svg", scale=10, border=2, dark="#2b2522", light="#fbf7ee"
+            buffer, kind="svg", scale=10, border=2, dark="#0b1026", light="#f4f8ff"
         )
         return Response(buffer.getvalue(), media_type="image/svg+xml")
 
@@ -64,7 +64,7 @@ def lan_ip() -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Quiz di Natale: the host's server.")
+    parser = argparse.ArgumentParser(description="Viaggiando con gli LLM: the host's server.")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--public-url", help="URL phones use; default http://<LAN IP>:<port>")

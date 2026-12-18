@@ -31,7 +31,7 @@ class TestApp(unittest.TestCase):
         self.assertIn(b"<svg", response.content)
 
     def test_create_app_serves_images(self) -> None:
-        self.assertEqual(self.client.get("/static/img/fuji.svg").status_code, 200)
+        self.assertEqual(self.client.get("/static/img/dadi.svg").status_code, 200)
 
     def test_create_app_plays_over_websockets(self) -> None:
         with (

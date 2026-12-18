@@ -7,7 +7,6 @@ from quiz_natale.model.question import Question
 from quiz_natale.model.quiz_error import QuizError
 from quiz_natale.model.results import Results
 from quiz_natale.model.scoreboard import Scoreboard
-from quiz_natale.model.slide import Slide
 from quiz_natale.model.types import Phase
 
 
@@ -27,7 +26,7 @@ class Quiz:
         self.phase: Phase = "lobby"
         self.question = 0
         self.results: Results | None = None
-        self.slides: list[Slide] = []
+        self.slides: list[str] = []  # the podium places to reveal, 3rd to 1st
         self.slide = 0
 
     # Players
@@ -113,13 +112,7 @@ class Quiz:
             {name: player.answers for name, player in self.players.items()}
         )
         self.results = results
-        self.slides = []
-        for category in self.categories:
-            members = results.categories[category.name]
-            if not members:
-                continue
-            self.slides.append(Slide("category", category.name))
-            self.slides.extend(Slide("player", category.name, p) for p in reversed(members))
+        self.slides = [name for name in reversed(self.scoreboard.podium) if results.members(name)]
         self.slide = 0
         self.phase = "reveal" if self.slides else "summary"
 
@@ -137,35 +130,30 @@ class Quiz:
         """Players who have not answered the current question."""
         return [name for name, p in self.players.items() if self.question not in p.answers]
 
-    def revealed(self, name: str) -> bool:
-        """Whether the TV has already shown this player's card."""
-        if self.phase == "summary":
-            return self.results is not None and name in self.results.players
-        if self.phase != "reveal":
-            return False
-        return any(s.player == name for s in self.slides[: self.slide + 1])
-
     def report(self) -> dict[str, Any]:
-        """The results file (`SPECS.md` §5): categories, players and questions."""
+        """The results file (`SPECS.md` §5): the leaderboard and the questions."""
         if self.results is None:
             raise QuizError("Nessun risultato")
-        players = []
-        for name, player in self.players.items():
+        leaderboard = []
+        for name, result in self.results.players.items():
             answers = [
                 {
                     "question": self.questions[q].text,
                     "answer": self.questions[q].answers[a].text,
+                    "correct": self.questions[q].answers[a].correct,
                 }
-                for q, a in sorted(player.answers.items())
+                for q, a in sorted(self.players[name].answers.items())
             ]
-            players.append({**self.results.players[name].to_dict(), "answers": answers})
+            leaderboard.append({**result.to_dict(), "answers": answers})
         return {
-            "categories": [
-                {"name": c.name, "members": self.results.categories[c.name]}
-                for c in self.categories
-            ],
-            "players": players,
+            "leaderboard": leaderboard,
             "questions": [
-                {"text": q.text, "answers": [a.text for a in q.answers]} for q in self.questions
+                {
+                    "text": q.text,
+                    "answers": [a.text for a in q.answers],
+                    "correct": q.answers[q.correct()].text,
+                    "source": q.source,
+                }
+                for q in self.questions
             ],
         }
