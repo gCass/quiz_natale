@@ -46,7 +46,7 @@ def create_app(
     async def qr() -> Response:
         buffer = io.BytesIO()
         segno.make(join_url, error="m").save(
-            buffer, kind="svg", scale=10, border=2, dark="#0b1026", light="#f4f8ff"
+            buffer, kind="svg", scale=10, border=2, dark="#170a2e", light="#fdf2ff"
         )
         return Response(buffer.getvalue(), media_type="image/svg+xml")
 

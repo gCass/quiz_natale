@@ -111,8 +111,8 @@ Built so far:
   only when `host`), `player.html` (name, waiting, answers as buttons or image tiles,
   ✓ / ✗ when closed, result; token and name in `localStorage`), shared `common.js` (`el`,
   pixel `avatar`, `ROBOT` lobby avatar, `COLORS` per tier, `energyBar`, `resultCard`,
-  `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (dark blue 8-bit
-  look, `.session/0006-trivia.md` §7); the DotGothic16 font (OFL) in `static/fonts/`.
+  `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (8-bit synthwave
+  look, `.session/0006-trivia.md` §7–8); the DotGothic16 font (OFL) in `static/fonts/`.
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
   checks the leaderboard, the results file and every phone's result; each fake screen is read by its own task
