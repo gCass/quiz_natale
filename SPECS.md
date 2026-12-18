@@ -22,7 +22,7 @@ the podium and the full leaderboard, and every player gets a tier.
 
 ## 2. Phases
 
-1. **Lobby**: QR code, join URL, the players who joined (with a pixel-art robot as avatar
+1. **Lobby**: QR code, join URL, the players who joined (with a robot as avatar
    and a remove button for the host). Host: **Start** (needs at least 1 player).
 2. **Question open**: the question (text, optional image) and its 2–4 answers (text,
    optional image) on the TV and on the phones. The TV shows "N/M hanno risposto" and the
@@ -60,8 +60,8 @@ the podium and the full leaderboard, and every player gets a tier.
 ## 4. Content (declared in code)
 
 - **Tiers** in `content/categories.py`: one class per tier, subclass of `Category`, with
-  `name`, `description`, `emoji` and `avatar` (pixel art: rows of characters plus a
-  palette mapping each character to a colour; `.` is transparent). `CATEGORIES` lists
+  `name`, `description`, `emoji` and `avatar` (the name of an SVG file in
+  `static/img/tiers/`). `CATEGORIES` lists
   them: first the 3 podium places (1st, 2nd, 3rd), then the groups after the podium,
   best first (3 groups).
 - **Questions** in `content/questions.py`: one class per question, subclass of `Question`,
@@ -70,8 +70,8 @@ the podium and the full leaderboard, and every player gets a tier.
   paper or post that proves the answer (title, authors or lab, year, link), never shown in
   the game. A true/false question has the two answers "Vero" and "Falso". `QUESTIONS`
   lists them in play order.
-- **Images**: files in `static/img/`, referred to by file name. SVGs are pixel art, scaled
-  without smoothing in a square; other files are photos, shown at their own proportions.
+- **Images**: files in `static/img/`, referred to by file name. SVGs are drawings, shown in
+  a square; other files are photos, shown at their own proportions.
   Photos under a licence that asks for credit are credited in `static/img/CREDITS.md`.
 - A test checks the content for hand-editing mistakes: 2–4 answers, exactly one correct,
   a source on every question, images that exist, unique tier names, square avatars in
@@ -113,14 +113,13 @@ the podium and the full leaderboard, and every player gets a tier.
 
 ## 7. Style
 
-- 8-bit robot-action look, inspired by the Mega Man games but with original art only: no
-  names, characters, sprites or logos from existing games. Synthwave palette: deep purple
-  background with a sunset and a magenta perspective grid, light text, cyan neon frames,
-  magenta highlight, chunky pixel borders, faint scanlines; the question number as a
-  segmented energy bar.
-- Pixel art: tier avatars (original robots), the lobby robot, placeholder images, and a
-  pixel font (DotGothic16, SIL Open Font License, bundled in `static/fonts/`) for titles
-  and numbers; body text in the system font. Everything works without internet.
+- Light, clean, futuristic look: a near-white background with a faint blueprint grid and
+  soft indigo and cyan glows, white panels with thin borders, rounded corners and soft
+  shadows, an indigo-to-cyan gradient for buttons and highlights; the question number as
+  a row of thin segments. The right answer of a closed question is filled in green.
+- Vector art, original only (no characters or logos from existing games): tier avatars
+  (robots), the lobby robot and the question images, as SVGs. System sans-serif font for
+  text, system monospace for numbers and labels. Everything works without internet.
 - TV readable from across the room; phone with big tap targets.
 - Text from players and content is set with `textContent`, never `innerHTML`.
 

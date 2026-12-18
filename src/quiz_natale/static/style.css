@@ -14,7 +14,6 @@
   --hi: #4f46e5;
   --good: #059669;
   --bad: #e11d48;
-  --pixel: 1px;
   --radius: 14px;
   --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
   --glow: linear-gradient(135deg, #4f46e5, #06b6d4);
@@ -82,7 +81,6 @@ button:active { transform: scale(0.98); }
 button.primary { background: var(--glow); color: var(--on); border-color: transparent; box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.7); }
 button:disabled { opacity: 0.4; cursor: default; }
 
-.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
 .photo { object-fit: cover; }
 .qfigure { margin: 0; }
 .qfigure figcaption { color: var(--muted); text-align: center; margin-top: 0.4rem; }

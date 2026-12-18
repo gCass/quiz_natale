@@ -43,7 +43,7 @@
   .qfigure figcaption { font-size: 1.3rem; }
   .qimage { display: block; }
   .qimage { background: var(--panel); border: 1px solid var(--frame); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem; }
-  .qimage.pixel { width: min(16rem, 30vh); height: min(16rem, 30vh); }
+  .qimage.drawing { width: min(16rem, 30vh); height: min(16rem, 30vh); }
   .qimage.photo { max-width: 30rem; max-height: min(20rem, 30vh); } /* status stays in view on short screens */
   .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
   .answer { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; font-size: 1.5rem; position: relative; overflow: hidden; }
@@ -162,7 +162,7 @@ function lobbyView() {
   return el(
     "div",
     { class: "lobby" },
-    el("div", { class: "qr panel" }, el("img", { src: "/qr.svg", alt: "QR code", class: "pixel" }), el("div", { class: "url" }, state.join_url)),
+    el("div", { class: "qr panel" }, el("img", { src: "/qr.svg", alt: "QR code" }), el("div", { class: "url" }, state.join_url)),
     el(
       "div",
       {},

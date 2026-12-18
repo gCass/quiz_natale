@@ -73,7 +73,7 @@ One `uv` project, Python 3.13, src layout, package `src/quiz_natale/`
 - `content/`: data edited by hand: categories, questions and answers as declarative
   classes.
 - `static/`: pages in plain HTML/JS, no build step, no external resources (the network may
-  have no internet): system font plus the bundled pixel font. Text from players is set
+  have no internet): system fonts only. Text from players is set
   with `textContent`, never `innerHTML`. Phones drop
   the WebSocket when the screen locks: pages reconnect and the server resends the whole
   state on connect.
@@ -112,8 +112,7 @@ Built so far:
   ✓ / ✗ when closed, result; token and name in `localStorage`), shared `common.js` (`el`,
   `avatar` (an `<img>` from `static/img/tiers/`), `ROBOT` lobby avatar, `COLORS` per tier, `energyBar`, `resultCard`,
   `connect` with 2 s reconnect, stop on close code 4000) and `style.css` (light, futuristic
-  look on trial; the synthwave look is the tag `tema-synthwave`); the DotGothic16 font (OFL)
-  in `static/fonts/`, unused by the light look.
+  look, `.session/0006-trivia.md` §9; the synthwave look is the tag `tema-synthwave`).
 - `SETUP.md`: the host's guide (install, editing the quiz, Wi-Fi test, the night, problems).
 - `simulate.py` (root): plays a full game against a running server with N fake phones and
   checks the leaderboard, the results file and every phone's result; each fake screen is read by its own task

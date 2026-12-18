@@ -90,7 +90,7 @@ and CI runs on it.
 
 ## 7. Look: 8-bit robot action, original art
 
-_Colours superseded by 0006 §8._
+_Colours superseded by 0006 §8; the whole look by 0006 §9._
 
 Supersedes the style of 0002 §6 for R2.
 
@@ -106,6 +106,8 @@ specific game.
 
 ## 8. Synthwave palette
 
+_Superseded by 0006 §9._
+
 Supersedes the colours of §7; the rest of §7 (8-bit style, original art) stays.
 
 **Problem.** After playing a test game, the user liked the 8-bit, nerdy style but not the
@@ -118,3 +120,20 @@ gold, silver and bronze for the podium, then cyan, pink and purple; robots, imag
 QR code follow the same palette.
 
 **Why.** "More party, less lab": the mood suits an evening game.
+
+## 9. Light, futuristic look with vector art
+
+Supersedes the look of §7 and §8; original art only, as in §7.
+
+**Problem.** The user wanted a lighter, simpler, whiter theme, less pixel art and more
+futuristic.
+
+**Decision.** Near-white background with a faint blueprint grid and soft indigo and cyan
+glows; white panels with thin borders, rounded corners and soft shadows; an indigo-to-cyan
+gradient for buttons and highlights; system sans-serif and monospace fonts (the bundled
+pixel font is removed). Tier avatars, the lobby robot and the question images are
+original vector SVGs; a tier's `avatar` is now a file in `static/img/tiers/`. The
+synthwave look is kept as the tag `tema-synthwave`.
+
+**Why.** Tried side by side, the user found it "più moderno e più pulito".
+
