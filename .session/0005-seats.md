@@ -1,6 +1,6 @@
 # 0005 — Seats: categories with a limited number of places
 
-_Date: 2026-12-13 · Status: accepted_
+_Date: 2026-12-13 · Status: accepted (for R2, superseded by 0006 §1: no seats)_
 
 Agreed with the user for the game with friends (one gift per place), built on `master`
 because any game can use it.

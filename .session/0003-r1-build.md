@@ -1,6 +1,6 @@
 # 0003 — R1 build decisions
 
-_Date: 2026-12-12 · Status: accepted (the assignment order of §1 superseded by 0005 §1)_
+_Date: 2026-12-12 · Status: accepted (the assignment order of §1 superseded by 0005 §1; for R2, §1 superseded by 0006 §1)_
 
 Decisions Claude took on its own while building R1, as the user asked ("decide on your own,
 record the ADRs"). The user reads them afterwards.

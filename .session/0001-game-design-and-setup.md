@@ -1,6 +1,6 @@
 # 0001 — Game design and project setup
 
-_Date: 2026-12-12 · Status: accepted (§2 "goes to the category with the highest score" and §4 superseded by 0003 §1)_
+_Date: 2026-12-12 · Status: accepted (§2 "goes to the category with the highest score" and §4 superseded by 0003 §1; for R2, §2–4 and §6 superseded by 0006 §1, §3, §5)_
 
 Decisions taken while turning the LLM Debate `CLAUDE.md` into this project's.
 

@@ -1,6 +1,6 @@
 # 0002 — Specs
 
-_Date: 2026-12-12 · Status: accepted_
+_Date: 2026-12-12 · Status: accepted (for R2, §5 superseded by 0006 §1 and §5, the style of §6 by 0006 §7)_
 
 Decisions agreed while writing `SPECS.md`. The details are there; this file keeps the why.
 
