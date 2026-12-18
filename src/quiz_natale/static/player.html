@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#170a2e">
+<meta name="theme-color" content="#f5f7fb">
 <title>Viaggiando con gli LLM</title>
 <link rel="stylesheet" href="/static/style.css">
 <style>
   body { font-size: 17px; }
-  header { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; border-bottom: var(--pixel) solid var(--line); background: rgba(10, 3, 24, 0.55); }
+  header { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(10px); }
   header h1 { margin: 0; font-size: 1.15rem; }
-  header .me { margin-left: auto; font-family: var(--dot); color: var(--muted); }
+  header .me { margin-left: auto; font-family: var(--mono); font-size: 0.9rem; color: var(--muted); }
   main { padding: 1.2rem 1rem 3rem; max-width: 34rem; margin: 0 auto; }
   .center { text-align: center; padding-top: 2rem; }
   .center h2 { font-size: 1.6rem; margin: 0.6rem 0; }
@@ -18,11 +18,11 @@
   form { display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem; }
   input {
     font: inherit; font-size: 1.3rem; padding: 0.7rem 0.8rem;
-    border: var(--pixel) solid var(--frame); background: var(--panel); color: var(--text);
+    border: 1px solid var(--frame); border-radius: var(--radius); background: #ffffff; color: var(--text); box-shadow: var(--shadow);
   }
   form button { font-size: 1.3rem; padding: 0.8rem; }
-  .qhead { color: var(--muted); font-family: var(--dot); }
-  .qtext { font-family: var(--dot); font-size: 1.45rem; line-height: 1.3; margin: 0.4rem 0 1rem; }
+  .qhead { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .qtext { font-family: var(--dot); font-weight: 650; letter-spacing: -0.02em; font-size: 1.45rem; line-height: 1.3; margin: 0.4rem 0 1rem; }
   .qfigure { margin: 0 0 1rem; }
   .qimage { display: block; margin: 0 auto; }
   .qimage.pixel { width: 9rem; height: 9rem; }
@@ -31,18 +31,19 @@
   .choices.tiles { grid-template-columns: 1fr 1fr; }
   .choice {
     display: flex; align-items: center; gap: 0.8rem; width: 100%; text-align: left;
-    font-family: var(--body); font-size: 1.1rem; padding: 0.9rem 1rem; min-height: 3.6rem;
+    font-family: var(--body); font-weight: 500; font-size: 1.1rem; padding: 0.9rem 1rem; min-height: 3.6rem; border-radius: var(--radius);
   }
   .tiles .choice { flex-direction: column; text-align: center; justify-content: center; }
   .choice img { width: 4.5rem; height: 4.5rem; }
-  .choice .letter { font-family: var(--dot); color: var(--hi); font-size: 1.3rem; }
-  .choice.picked { background: var(--hi); color: var(--text); }
-  .choice.picked .letter { color: var(--text); }
-  /* Closed question: the right answer filled in mint; a wrong pick keeps an orange frame. */
-  .choice.correct { background: var(--good); color: var(--edge); }
-  .choice.correct .letter { color: var(--edge); }
-  .choice.wrong { background: var(--panel); color: var(--text); }
-  .choice .mark { margin-left: auto; font-family: var(--dot); font-size: 1.6rem; }
+  .choice .letter { font-family: var(--mono); font-weight: 700; color: var(--hi); font-size: 1.2rem; }
+  .choice.picked { background: var(--glow); color: var(--on); border-color: transparent; }
+  .choice.picked .letter { color: var(--on); }
+  /* Closed question: the right answer filled in green; a wrong pick keeps a red frame. */
+  .choice.correct { background: var(--good); color: var(--on); }
+  .choice.correct .letter { color: var(--on); }
+  .choice.wrong { background: #ffffff; color: var(--text); }
+  .choice.wrong .letter { color: var(--hi); }
+  .choice .mark { margin-left: auto; font-weight: 700; font-size: 1.5rem; }
   .tiles .choice .mark { margin-left: 0; }
   .choice .mark.bad { color: var(--bad); }
   .choice:disabled { opacity: 1; }
@@ -50,7 +51,7 @@
   .verdict { text-align: center; font-size: 1.6rem; margin: 0.6rem 0 0; }
   .note { color: var(--muted); text-align: center; margin-top: 1rem; font-size: 0.95rem; }
   .card { font-size: 1rem; margin-top: 0.5rem; }
-  .banner { background: var(--hi); color: var(--text); text-align: center; padding: 0.4rem; font-family: var(--dot); font-size: 0.9rem; }
+  .banner { background: var(--hi); color: var(--on); text-align: center; padding: 0.4rem; font-family: var(--dot); font-size: 0.9rem; }
   .banner[hidden] { display: none; }
 </style>
 </head>

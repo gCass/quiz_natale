@@ -2,7 +2,7 @@
 
 const SVG = "http://www.w3.org/2000/svg";
 // One per tier, in declaration order: gold, silver, bronze, then the groups.
-const COLORS = ["#ffd319", "#e6e9ff", "#ff9a52", "#2de2e6", "#ff71ce", "#b967ff"];
+const COLORS = ["#d99a00", "#7c8aa5", "#c2662d", "#4f46e5", "#0891b2", "#9333ea"];
 
 /** Element with attributes and children (strings become text nodes). */
 // SVGs are pixel art, scaled without smoothing; other images are photos.
