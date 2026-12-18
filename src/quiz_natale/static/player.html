@@ -36,8 +36,15 @@
   .tiles .choice { flex-direction: column; text-align: center; justify-content: center; }
   .choice img { width: 4.5rem; height: 4.5rem; }
   .choice .letter { font-family: var(--dot); color: var(--hi); font-size: 1.3rem; }
-  .choice.picked { background: var(--accent); color: var(--edge); }
-  .choice.picked .letter { color: var(--edge); }
+  .choice.picked { background: var(--hi); color: var(--text); }
+  .choice.picked .letter { color: var(--text); }
+  /* Closed question: the right answer filled in mint; a wrong pick keeps an orange frame. */
+  .choice.correct { background: var(--good); color: var(--edge); }
+  .choice.correct .letter { color: var(--edge); }
+  .choice.wrong { background: var(--panel); color: var(--text); }
+  .choice .mark { margin-left: auto; font-family: var(--dot); font-size: 1.6rem; }
+  .tiles .choice .mark { margin-left: 0; }
+  .choice .mark.bad { color: var(--bad); }
   .choice:disabled { opacity: 1; }
   .choice:disabled:not(.picked):not(.correct) { opacity: 0.4; }
   .verdict { text-align: center; font-size: 1.6rem; margin: 0.6rem 0 0; }
@@ -154,6 +161,8 @@ function questionView() {
       },
       a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: imageClass(a.image) }) : el("span", { class: "letter" }, "ABCD"[i]),
       el("span", {}, a.text),
+      state.correct === i ? el("span", { class: "mark" }, "✓") : null,
+      state.correct !== null && state.correct !== i && state.my_answer === i ? el("span", { class: "mark bad" }, "✗") : null,
     ),
   );
   const note = open
