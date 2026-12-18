@@ -4,7 +4,7 @@
 const COLORS = ["#d99a00", "#7c8aa5", "#c2662d", "#4f46e5", "#0891b2", "#9333ea"];
 
 /** Element with attributes and children (strings become text nodes). */
-// SVGs are pixel art, scaled without smoothing; other images are photos.
+// SVGs are drawings, shown square; other images are photos.
 function imageClass(name) {
   return name.endsWith(".svg") ? "pixel" : "photo";
 }

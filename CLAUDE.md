@@ -122,7 +122,7 @@ Built so far:
   from localhost.
 - `content/categories.py` (`CATEGORIES`: 6 tiers, original vector robots in
   `static/img/tiers/`) and `content/questions.py` (`QUESTIONS`: 10 questions, each with a
-  checked `source`). Pixel-art images in `static/img/` (SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
+  checked `source`). Vector images in `static/img/` (SVGs; any other file is drawn as a photo: `imageClass` / `questionImage` in `common.js`).
   Ruff's `RUF012` is off: declarative classes hold dict literals.
 
 ## Tests
