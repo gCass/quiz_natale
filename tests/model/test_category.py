@@ -11,7 +11,6 @@ class TestCategory(unittest.TestCase):
                 "name": "Gold",
                 "description": "gold",
                 "emoji": "Gold",
-                "avatar": ["k.", ".k"],
-                "palette": {"k": "#000"},
+                "avatar": "gold.svg",
             },
         )
