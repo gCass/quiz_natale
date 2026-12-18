@@ -2,9 +2,9 @@ name: checks
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, dday-master]
   push:
-    branches: [master]
+    branches: [master, dday-master]
 
 jobs:
   checks:

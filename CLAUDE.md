@@ -1,8 +1,10 @@
 # Quiz di Natale
 
-A party game for the Christmas party: guests scan a QR code on the TV, answer questions about
-an imaginary trip to Japan on their phones, and get sorted into categories, with a ranking
-inside each one. Status: R1 built (model, content, server, pages, simulation).
+R2, "Viaggiando con gli LLM": a trivia party game. Guests scan a QR code on the TV, answer
+questions about LLM curiosities on their phones (one correct answer each, 1 point), and end
+on a leaderboard with tiers (3 podium places, then 3 groups). After each question the host
+shows the proving paper on a separate presentation. The R1 Japan quiz is the tag
+`natale-2026` on `master`.
 
 ## Specs and plans
 
@@ -27,13 +29,16 @@ inside each one. Status: R1 built (model, content, server, pages, simulation).
 
 ## Git workflow
 
-- Trunk-based. The trunk is `master` (remote `origin`, GitHub). Never commit directly to it.
+- Trunk-based. The trunk is `dday-master` (remote `origin`, GitHub), made from `master` for
+  R2 (`.session/0006-trivia.md` §6). `master` holds R1 (tag `natale-2026`): never commit to
+  it or merge into it. Never commit directly to `dday-master` either.
 - One short-lived branch per release step, or per sub-part when a step is big:
-  `r<release>/step-<n>-<short-name>`, e.g. `r1/step-3-scoring`.
-- Each branch goes into `master` through a pull request, squash-merged, then deleted.
-- `master` always works: `ruff`, `mypy` and `pytest` green before every merge.
+  `r<release>/step-<n>-<short-name>`, e.g. `r2/step-2-trivia`.
+- Each branch goes into `dday-master` through a pull request (`--base dday-master`),
+  squash-merged, then deleted.
+- `dday-master` always works: `ruff`, `mypy` and `pytest` green before every merge.
   GitHub Actions (`.github/workflows/checks.yml`) runs the same checks on every pull request
-  to `master` and every push to it.
+  to `master` or `dday-master` and every push to them.
 - Claude may branch, commit, push, open pull requests and merge them on its own
   (`.session/0002-specs.md` §7), as a bot: commit with
   `git -c user.name="quiz-bot (Claude)" -c user.email=quiz-bot@users.noreply.github.com commit`,

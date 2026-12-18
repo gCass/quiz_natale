@@ -1,12 +1,13 @@
-# Quiz di Natale — specs
+# Viaggiando con gli LLM — specs
 
-_Agreed 2026-12-12. Decisions: `.session/0001-game-design-and-setup.md`,
-`.session/0002-specs.md`, `.session/0003-r1-build.md`, `.session/0005-seats.md`._
+_R2, agreed 2026-12-18 on the trunk `dday-master`. Decisions: `.session/0006-trivia.md`;
+earlier ones in `.session/0001`–`0005`. The Japan quiz of R1 is the tag `natale-2026`._
 
-A party game. Guests scan a QR code on the TV and play from their phone's browser. The quiz
-is about an imaginary trip to Japan. There are no right or wrong answers: every answer gives
-points to every category, and at the end each player is sorted into one category and ranked
-inside it. The host uses the result to hand out gifts (rules decided later).
+A trivia party game about curiosities of large language models. Guests scan a QR code on
+the TV and play from their phone's browser. Every question has exactly one correct answer,
+worth 1 point. After each question the host shows, on a separate presentation that is not
+part of the game, the paper or lab post that proves the answer. At the end the TV reveals
+the podium and the full leaderboard, and every player gets a tier.
 
 ## 1. Pages and roles
 
@@ -16,26 +17,27 @@ inside it. The host uses the result to hand out gifts (rules decided later).
   `localhost` (`127.0.0.1` / `::1`). Anyone else who opens `/` sees the same screen without
   buttons, and the server ignores their commands. No password.
 - **Player page** `/play`: the QR code's target. Name, then the questions, then the
-  player's own card.
+  player's own result.
 - UI language: Italian only.
 
 ## 2. Phases
 
-1. **Lobby**: QR code, join URL, the players who joined (with a pixel-art traveller as avatar
-   placeholder and a remove button for the host). Host: **Start** (needs at least 1 player).
+1. **Lobby**: QR code, join URL, the players who joined (with a pixel-art robot as avatar
+   and a remove button for the host). Host: **Start** (needs at least 1 player).
 2. **Question open**: the question (text, optional image) and its 2–4 answers (text,
    optional image) on the TV and on the phones. The TV shows "N/M hanno risposto" and the
    names of who has not answered yet. A player can change their answer while the question
-   is open. Host: **Avanti** closes the question.
-3. **Question closed**: the TV shows how the room answered: one bar per answer with its
-   count. Phones show their own answer, locked. Host: **Avanti** opens the next question;
-   after the last one it computes the results and starts the reveal.
-4. **Reveal** (slideshow, moved on by the host with **Avanti**): for each category in
-   declaration order, skipping empty ones: one category slide (avatar, name, description,
-   member count), then one slide per member, **from the least to the most affine** (rank
-   N down to #1). A player slide shows the player card (§5).
-5. **Summary**: all categories side by side, each with its avatar and its members in rank
-   order. Host: **Nuova partita**.
+   is open. No timer and no points for speed. Host: **Avanti** closes the question.
+3. **Question closed**: the TV shows how the room answered (one bar per answer with its
+   count) and marks the correct answer. Each phone shows its own answer, locked, and
+   whether it was right. The host now shows the source on the other presentation, then
+   comes back. Host: **Avanti** opens the next question; after the last one it computes
+   the results and starts the reveal.
+4. **Reveal** (moved on by the host with **Avanti**): one slide per podium place that has
+   players, from 3rd to 1st: the tier's avatar and name, the players in it and their score.
+   Phones show "Guarda la TV".
+5. **Summary**: the full leaderboard on the TV: position, tier avatar, name, tier, score.
+   Now every phone shows its result (§5). Host: **Nuova partita**.
 
 **Nuova partita** keeps the players and clears all answers and results, back to the lobby.
 
@@ -53,59 +55,53 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 - **Remove**: the host can remove a player in the lobby only. Their page forgets the token
   and goes back to the name screen.
 - **Missed question**: 0 points for it.
-- Capacity: about 50 phones.
+- Capacity: about 50 phones; the game is planned for about 9.
 
 ## 4. Content (declared in code)
 
-- **Categories** in `content/categories.py`: one class per category, subclass of
-  `Category`, with `name`, `description`, `emoji` and `avatar` (pixel art: rows of
-  characters plus a palette mapping each character to a colour; `.` is transparent), and
-  optional `seats`: how many players it takes, one per gift (default: no limit).
-  `CATEGORIES` lists them; its order is the declaration order (colours, ties, reveal).
+- **Tiers** in `content/categories.py`: one class per tier, subclass of `Category`, with
+  `name`, `description`, `emoji` and `avatar` (pixel art: rows of characters plus a
+  palette mapping each character to a colour; `.` is transparent). `CATEGORIES` lists
+  them: first the 3 podium places (1st, 2nd, 3rd), then the groups after the podium,
+  best first (3 groups).
 - **Questions** in `content/questions.py`: one class per question, subclass of `Question`,
-  with `text`, optional `image` and `caption` (one line under the image, e.g. what a
-  place is) and `answers`: 2–4 `Answer(text, points, image=None)`.
-  `points` maps **every** category to an integer from 0 to 3. `QUESTIONS` lists them in
-  play order.
+  with `text`, optional `image` and `caption`, `answers`: 2–4
+  `Answer(text, correct=False, image=None)` with exactly one correct, and `source`: the
+  paper or post that proves the answer (title, authors or lab, year, link), never shown in
+  the game. A true/false question has the two answers "Vero" and "Falso". `QUESTIONS`
+  lists them in play order.
 - **Images**: files in `static/img/`, referred to by file name. SVGs are pixel art, scaled
   without smoothing in a square; other files are photos, shown at their own proportions.
-  Placeholders are pixel-art SVGs drawn for this project; the host replaces them. Photos
-  under a licence that asks for credit are credited in `static/img/CREDITS.md`.
-- Placeholder content: 4 categories `W`, `X`, `Y`, `Z` and 10 questions in Italian about
-  the trip to Japan.
-- A test checks the content for hand-editing mistakes: every answer has points for every
-  category and only for known ones, points in 0–3, 2–4 answers, images that exist, unique
-  category names.
+  Photos under a licence that asks for credit are credited in `static/img/CREDITS.md`.
+- A test checks the content for hand-editing mistakes: 2–4 answers, exactly one correct,
+  a source on every question, images that exist, unique tier names, square avatars in
+  their palette, more tiers than podium places.
 
 ## 5. Scoring and results
 
-- **Score** of a player in a category: sum of the points of their answers.
-- **Rating** in a category: `round(100 × score / max)`, where `max` is the sum over all
-  questions of the highest points that category can get from one answer (0 if `max` is 0).
-- **Assignment**: one player at a time, the most affine first (`.session/0005` §1). At each
-  step, every unplaced player's best **rating** (compared exactly, before rounding) among
-  the categories that still have seats is considered, and the highest is placed. At equal
-  ratings a player with a single best category goes first, then by name (ignoring case); a
-  tied player goes to the tied category with the fewest members so far, then to the one
-  declared first. Without seat limits everyone lands in their top-rated category, so the
-  card's category is the highest axis of its radar; with limits a player can land in a
-  lower one. When every seat is taken, the remaining players go to their best category
-  anyway.
-- **Ranking inside a category**: rating in that category (high first), then the gap to the
-  player's best other rating (high first), then name. The gap shown is in rating points.
-- **Player card**: avatar of the category, player name, category, big number = rating in
-  their own category, radar chart with one axis per category (ratings 0–100), the rating
-  per category as a list, rank "#2 di 5"; in a category with `seats`, also "🎁 Ottiene il
-  regalo #2 della categoria" (rank ≤ seats). Gift names are not in the game: the host
-  hands them out.
-- **Phone at the end**: shows "Guarda la TV" until the TV has revealed that player, then
-  their card.
+- **Score**: 1 point per correct answer; a missed question gives 0.
+- **Position**: standard competition ranking: players with the same score share a
+  position, and the next position skips (10, 10, 8 → 1st, 1st, 3rd). Ties are never
+  broken; inside a position players are listed by name (ignoring case).
+- **Podium**: at most 3 players. Positions are taken from the top while they fit: a tied
+  group that would bring the podium over 3 players stays off it, and so does everyone
+  below. Exception: when 4 or more players tie for 1st they are all on the podium. A
+  podium player's tier is the podium place of their position (1st, 2nd or 3rd); a place
+  can stay empty (1st, 1st, 3rd).
+- **Groups after the podium**: the other players, in leaderboard order, are split by
+  position into 3 groups of about the same size; tied players stay together. With `n`
+  players left, a tied group starting at index `i` (0-based) goes to group
+  `min(2, 3·i // n)`. Some groups can stay empty.
+- **Phone at the end**: "Guarda la TV" until the leaderboard is on the TV, then the
+  player's result: tier avatar and name, tier description, position ("3° su 9") and score
+  ("7/10").
 - **Results file**: `results/<YYYYmmdd-HHMMSS>.json`, written when the results are
-  computed. Holds the categories (name, members in rank order), every player (name,
-  answers per question with question and answer text, scores, ratings, category, rank,
-  gap) and the questions. No recovery if the server stops.
+  computed. Holds the leaderboard (name, position, score, tier, and per question the
+  question, the chosen answer and whether it was correct) and the questions (text,
+  answers, correct answer, source). No recovery if the server stops.
 
 ## 6. Network and QR
+
 
 - Server: `uv run quiz-server [--host 0.0.0.0] [--port 8765] [--public-url URL]
   [--results-dir results]`.
@@ -117,12 +113,13 @@ inside it. The host uses the result to hand out gifts (rules decided later).
 
 ## 7. Style
 
-- Lean, light, inspired by Japan with a few hints: off-white paper background, ink-black
-  text, one vermilion accent (torii red), thin borders, a small red sun; no heavy
-  decoration. Not inspired by any existing quiz game's look.
-- Pixel art: category avatars, placeholder images, and a pixel font
-  (DotGothic16, SIL Open Font License, bundled in `static/fonts/`) for titles and numbers;
-  body text in the system font. Everything works without internet.
+- 8-bit robot-action look, inspired by the Mega Man games but with original art only: no
+  names, characters, sprites or logos from existing games. Dark blue background, light
+  text, cyan accent and yellow highlight, chunky pixel borders, faint scanlines; the
+  question number as a segmented energy bar.
+- Pixel art: tier avatars (original robots), the lobby robot, placeholder images, and a
+  pixel font (DotGothic16, SIL Open Font License, bundled in `static/fonts/`) for titles
+  and numbers; body text in the system font. Everything works without internet.
 - TV readable from across the room; phone with big tap targets.
 - Text from players and content is set with `textContent`, never `innerHTML`.
 
