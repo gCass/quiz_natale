@@ -1,7 +1,8 @@
 // Shared helpers for the TV and the player page. Text always goes in with textContent.
 
 const SVG = "http://www.w3.org/2000/svg";
-const COLORS = ["#c8372d", "#2f6f8f", "#c9961f", "#5b8a4a", "#8a5a9c", "#d9772e"];
+// One per tier, in declaration order: gold, silver, bronze, then the groups.
+const COLORS = ["#f6c431", "#d7deea", "#d98a4e", "#3c8dff", "#5cc45a", "#b78cff"];
 
 /** Element with attributes and children (strings become text nodes). */
 // SVGs are pixel art, scaled without smoothing; other images are photos.
@@ -47,21 +48,21 @@ function colorOf(categories, name) {
   return COLORS[Math.max(index, 0) % COLORS.length];
 }
 
-/** Pixel-art traveller shown for players before they have a category. */
-const TRAVELLER = {
+/** Pixel-art robot shown for players in the lobby. */
+const ROBOT = {
   name: "?",
-  palette: { k: "#2b2522", y: "#d9a82e", w: "#fbf7ee", s: "#cfc7b8" },
+  palette: { k: "#0b1026", s: "#d7deea", g: "#8b97ad", c: "#3cdcff", y: "#f6c431" },
   avatar: [
     "....kk....",
-    "..kkyykk..",
-    ".kyyyyyyk.",
-    "kkkkkkkkkk",
-    "...kwwk...",
-    "...kwwk...",
+    "....yk....",
     "..kkkkkk..",
     ".kssssssk.",
+    ".kskckcsk.",
     ".kssssssk.",
-    ".kkkkkkkk.",
+    "..kkkkkk..",
+    ".kggggggk.",
+    "kkgkkkkgkk",
+    ".kkk..kkk.",
   ],
 };
 
@@ -97,55 +98,23 @@ function avatar(category, size) {
   return node;
 }
 
-/** Radar chart: one axis per category, ratings 0–100. */
-function radar(categories, ratings, color) {
-  const size = 300;
-  const c = size / 2;
-  const r = 105;
-  const n = categories.length;
-  const point = (i, value) => {
-    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
-    return [c + Math.cos(angle) * r * value, c + Math.sin(angle) * r * value];
-  };
-  const node = svg("svg", { viewBox: `0 0 ${size} ${size}`, class: "radar" });
-  for (const ring of [0.25, 0.5, 0.75, 1]) {
-    const points = categories.map((_, i) => point(i, ring).join(",")).join(" ");
-    node.append(svg("polygon", { points, fill: "none", stroke: "#e3d9c8", "stroke-width": 1.5 }));
-  }
-  categories.forEach((cat, i) => {
-    const [x, y] = point(i, 1);
-    node.append(svg("line", { x1: c, y1: c, x2: x, y2: y, stroke: "#e3d9c8", "stroke-width": 1.5 }));
-    const [lx, ly] = point(i, 1.22);
-    const label = svg("text", {
-      x: lx,
-      y: ly,
-      "text-anchor": "middle",
-      "dominant-baseline": "middle",
-      "font-family": "Dot, monospace",
-      "font-size": 18,
-      fill: "#2b2522",
-    });
-    label.textContent = `${cat.emoji} ${ratings[cat.name] ?? 0}`; // names can be long
-    node.append(label);
-  });
-  const values = categories.map((cat, i) => point(i, (ratings[cat.name] ?? 0) / 100).join(","));
-  node.append(
-    svg("polygon", {
-      points: values.join(" "),
-      fill: color,
-      "fill-opacity": 0.28,
-      stroke: color,
-      "stroke-width": 3,
-      "stroke-linejoin": "round",
-    }),
-  );
-  return node;
+/** "3°": a leaderboard position. */
+function place(position) {
+  return `${position}°`;
 }
 
-/** A player's card: avatar, name, category, rating, radar, ratings, rank. */
-function playerCard(card, categories) {
-  const category = categoryOf(categories, card.category);
-  const color = colorOf(categories, card.category);
+/** Question progress as a segmented energy bar: one segment per question. */
+function energyBar(index, total) {
+  const segments = Array.from({ length: total }, (_, i) =>
+    el("span", { class: i < index ? "done" : i === index ? "now" : "" }),
+  );
+  return el("span", { class: "energy", role: "img", "aria-label": `Domanda ${index + 1} di ${total}` }, segments);
+}
+
+/** A player's result: tier avatar and name, description, position and score. */
+function resultCard(result, categories) {
+  const category = categoryOf(categories, result.category);
+  const color = colorOf(categories, result.category);
   return el(
     "div",
     { class: "card", style: `--cat: ${color}` },
@@ -156,21 +125,17 @@ function playerCard(card, categories) {
       el(
         "div",
         {},
-        el("div", { class: "rating" }, String(card.rating)),
-        el("div", { class: "who" }, card.name),
+        el("div", { class: "rating" }, place(result.position)),
+        el("div", { class: "who" }, result.name),
         el("div", { class: "cat" }, `${category.emoji} ${category.name}`),
       ),
     ),
-    radar(categories, card.ratings, color),
+    el("p", { class: "desc" }, category.description),
     el(
       "div",
-      { class: "stats" },
-      categories.map((c) => el("span", { style: `color: ${colorOf(categories, c.name)}` }, `${c.emoji} ${c.name} ${card.ratings[c.name]}`)),
+      { class: "rank" },
+      `${place(result.position)} su ${result.players} · ${result.score}/${result.total} giuste`,
     ),
-    el("div", { class: "rank" }, `#${card.rank} di ${card.members}`),
-    category.seats && card.rank <= category.seats
-      ? el("div", { class: "gift" }, `🎁 Ottiene il regalo #${card.rank} della categoria`)
-      : null,
   );
 }
 

@@ -4,15 +4,12 @@ from typing import Any
 
 @dataclass(frozen=True)
 class PlayerResult:
-    """Where one player ended up. Scores and ratings are keyed by category name."""
+    """Where one player ended up: correct answers, leaderboard position and tier name."""
 
     name: str
-    scores: dict[str, int]
-    ratings: dict[str, int]
+    score: int
+    position: int
     category: str
-    rank: int
-    members: int
-    gap: int
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

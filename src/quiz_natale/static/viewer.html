@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz di Natale — TV</title>
+<title>Viaggiando con gli LLM — TV</title>
 <link rel="stylesheet" href="/static/style.css">
 <style>
   html { font-size: max(14px, 1.15vw); }
   body { min-height: 100vh; display: flex; flex-direction: column; }
   header {
     display: flex; align-items: center; gap: 0.8rem;
-    padding: 1rem 2rem; border-bottom: 2px solid var(--line);
+    padding: 1rem 2rem; border-bottom: var(--pixel) solid var(--line); background: rgba(5, 10, 28, 0.45);
   }
   header h1 { margin: 0; font-size: 1.6rem; }
   header .badge { margin-left: auto; font-family: var(--dot); color: var(--muted); }
@@ -20,7 +20,7 @@
 
   /* Lobby */
   .lobby { display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: start; }
-  .qr { padding: 1.2rem; text-align: center; }
+  .qr { padding: 1.2rem; text-align: center; background: #f4f8ff; color: var(--edge); }
   .qr img { width: 22rem; height: 22rem; display: block; }
   .qr .url { font-family: var(--dot); font-size: 1.1rem; margin-top: 0.8rem; word-break: break-all; }
   .lobby h2 { font-size: 2.4rem; margin: 0 0 0.3rem; }
@@ -28,76 +28,69 @@
   .chip {
     display: inline-flex; align-items: center; gap: 0.5rem;
     padding: 0.4rem 0.8rem; font-size: 1.2rem;
-    background: var(--card); border: 2px solid var(--ink);
+    background: var(--panel); border: var(--pixel) solid var(--frame);
   }
-  .chip .dot { width: 0.6rem; height: 0.6rem; background: #6aa84f; }
+  .chip .dot { width: 0.6rem; height: 0.6rem; background: var(--good); }
   .chip.away .dot { background: var(--line); }
   .chip.away { color: var(--muted); }
-  .chip.done { border-color: var(--red); }
   .chip button { padding: 0 0.4rem; box-shadow: none; border-width: 2px; font-size: 0.9rem; }
 
   /* Question */
-  .qhead { display: flex; align-items: baseline; gap: 1rem; color: var(--muted); font-family: var(--dot); font-size: 1.2rem; }
+  .qhead { display: flex; align-items: center; gap: 1rem; color: var(--muted); font-family: var(--dot); font-size: 1.2rem; }
   .qtext { font-family: var(--dot); font-size: 2.6rem; margin: 0.6rem 0 1.4rem; line-height: 1.25; }
   .qbody { display: flex; gap: 2rem; align-items: flex-start; }
   .qfigure { flex: none; max-width: 30rem; }
   .qfigure figcaption { font-size: 1.3rem; }
   .qimage { display: block; }
-  .qimage { background: var(--card); border: var(--pixel) solid var(--ink); box-shadow: var(--pixel) var(--pixel) 0 var(--ink); }
+  .qimage { background: var(--panel); border: var(--pixel) solid var(--frame); box-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--edge); }
   .qimage.pixel { width: min(16rem, 30vh); height: min(16rem, 30vh); }
   .qimage.photo { max-width: 30rem; max-height: min(20rem, 30vh); } /* status stays in view on short screens */
   .answers { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
   .answer { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; font-size: 1.5rem; position: relative; overflow: hidden; }
-  .answer .letter { font-family: var(--dot); color: var(--red); font-size: 1.8rem; }
+  .answer .letter { font-family: var(--dot); color: var(--hi); font-size: 1.8rem; }
   .answer img { width: 4.5rem; height: 4.5rem; }
   .answer .text { flex: 1; position: relative; }
-  .answer .bar { position: absolute; inset: 0 auto 0 0; background: rgba(200, 55, 45, 0.14); transition: width 0.6s; }
+  .answer .bar { position: absolute; inset: 0 auto 0 0; background: rgba(60, 220, 255, 0.16); transition: width 0.6s; }
+  .answer.correct .bar { background: rgba(92, 220, 106, 0.25); }
   .answer .count { font-family: var(--dot); font-size: 2rem; position: relative; }
-  .answer.top { border-color: var(--red); }
   .status { margin-top: 2rem; font-size: 1.3rem; }
-  .qhead .status { margin: 0 0 0 auto; color: var(--ink); font-family: var(--body); }
-  .status .big { font-family: var(--dot); font-size: 2rem; color: var(--red); }
+  .qhead .status { margin: 0 0 0 auto; color: var(--text); font-family: var(--body); }
+  .status .big { font-family: var(--dot); font-size: 2rem; color: var(--hi); }
 
-  /* Reveal */
-  .slide { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4rem; }
-  .catslide { text-align: center; }
-  .catslide h2 { font-size: 4rem; margin: 1rem 0 0.4rem; }
-  .catslide p { font-size: 1.5rem; max-width: 40rem; margin: 0.4rem auto; }
-  .slide .card {
-    font-size: 1.5rem; width: 62rem; padding: 1.5rem 2rem;
-    grid-template-columns: 1fr 26rem; grid-template-rows: 1fr auto auto auto; column-gap: 2rem;
-  }
-  .slide .card .head { grid-column: 1; grid-row: 1; }
-  .slide .card .head .avatar { width: 9rem; height: 9rem; }
-  .slide .card .head .rating { font-size: 5rem; }
-  .slide .card .head .who { font-size: 2.4rem; }
-  .slide .card .stats { grid-column: 1; grid-row: 2; justify-content: flex-start; font-size: 1.3rem; }
-  .slide .card .rank { grid-column: 1; grid-row: 3; text-align: left; font-size: 2rem; }
-  .slide .card .gift { grid-column: 1; grid-row: 4; text-align: left; font-size: 1.25rem; }
-  .slide .card .radar { grid-column: 2; grid-row: 1 / span 4; max-width: none; }
+  /* Podium */
+  .slide { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .podium { text-align: center; }
+  .podium .placeno { font-family: var(--dot); font-size: 3rem; color: var(--hi); }
+  .podium h2 { font-size: 3.4rem; margin: 0.6rem 0 0.2rem; }
+  .podium .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 2.5rem; margin-top: 1.5rem; }
+  .podium .names div { font-family: var(--dot); font-size: 3.2rem; }
+  .podium .names span { color: var(--muted); font-size: 1.6rem; margin-left: 0.6rem; }
   .progress { text-align: center; color: var(--muted); font-family: var(--dot); }
 
-  /* Summary */
-  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
-  .column { padding: 1rem; border-top-width: 0.6rem; }
-  .column h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.6rem; margin: 0 0 0.8rem; }
-  .column ol { margin: 0; padding-left: 1.6rem; font-size: 1.25rem; line-height: 1.7; }
-  .column li span { font-family: var(--dot); color: var(--muted); margin-left: 0.4rem; }
+  /* Leaderboard */
+  .board { display: grid; grid-auto-flow: column; gap: 0.4rem 2rem; max-width: 64rem; }
+  .board.two { max-width: none; grid-template-columns: 1fr 1fr; }
+  .row { display: flex; align-items: center; gap: 1rem; padding: 0.2rem 1rem; border-left-width: 0.6rem; font-size: 1.4rem; }
+  .row .pos { font-family: var(--dot); width: 3rem; color: var(--hi); font-size: 1.8rem; }
+  .row .name { font-family: var(--dot); flex: 1; }
+  .row .tier { font-family: var(--dot); font-size: 1.1rem; }
+  .row .score { font-family: var(--dot); width: 4.5rem; text-align: right; }
   .file { margin-top: 1.5rem; color: var(--muted); font-size: 0.9rem; }
-  .offline { color: var(--red); font-family: var(--dot); }
+  .offline { color: var(--bad); font-family: var(--dot); }
 </style>
 </head>
 <body>
 <header>
-  <span class="sun"></span>
-  <h1>Quiz di Natale <span class="muted">· 旅</span></h1>
+  <span class="led"></span>
+  <h1>Viaggiando con gli LLM <span class="muted">· AI &amp; Scienza</span></h1>
   <span class="badge" id="badge"></span>
 </header>
 <main id="main"></main>
 <div class="controls" id="controls"></div>
 <script src="/static/common.js"></script>
 <script>
-const LABELS = { lobby: "In attesa", open: "Domanda aperta", closed: "Risultati della domanda", reveal: "Rivelazione", summary: "Riepilogo" };
+const LABELS = { lobby: "In attesa", open: "Domanda aperta", closed: "Risultati della domanda", reveal: "Podio", summary: "Classifica" };
+const BOARD_ROWS = 9; // most leaderboard rows in one column
 let state = null;
 let online = false;
 const conn = connect("/ws/view", {
@@ -125,7 +118,7 @@ function drawBadge() {
 function draw() {
   drawBadge();
   const main = document.getElementById("main");
-  const views = { lobby: lobbyView, open: questionView, closed: questionView, reveal: revealView, summary: summaryView };
+  const views = { lobby: lobbyView, open: questionView, closed: questionView, reveal: podiumView, summary: leaderboardView };
   main.replaceChildren(views[state.phase]());
   drawControls();
 }
@@ -137,7 +130,7 @@ function drawControls() {
   const label = {
     lobby: "Inizia",
     open: "Chiudi la domanda",
-    closed: state.question && state.question.index + 1 === state.question.total ? "Calcola i risultati" : "Prossima domanda",
+    closed: state.question && state.question.index + 1 === state.question.total ? "Calcola la classifica" : "Prossima domanda",
     reveal: "Avanti",
   }[state.phase];
   if (state.phase === "summary") {
@@ -155,7 +148,7 @@ function lobbyView() {
     el(
       "span",
       { class: `chip ${p.connected ? "" : "away"}` },
-      avatar(TRAVELLER, 28),
+      avatar(ROBOT, 28),
       el("span", { class: "dot" }),
       p.name,
       state.host ? el("button", { title: "Togli", onclick: () => command("remove", { name: p.name }) }, "×") : null,
@@ -168,9 +161,9 @@ function lobbyView() {
     el(
       "div",
       {},
-      el("h2", {}, "Si parte per il Giappone!"),
+      el("h2", {}, "Pronti, partenza… prompt!"),
       el("p", { class: "muted", style: "font-size: 1.3rem" }, "Inquadra il QR col telefono, scegli un nome e aspetta la prima domanda."),
-      el("div", { class: "dot", style: "font-size: 1.5rem; margin-top: 1.5rem" }, `${state.players.length} a bordo`),
+      el("div", { class: "dot", style: "font-size: 1.5rem; margin-top: 1.5rem" }, `${state.players.length} in gioco`),
       el("div", { class: "players" }, players),
     ),
   );
@@ -180,12 +173,11 @@ function questionView() {
   const q = state.question;
   const closed = state.phase === "closed";
   const total = closed ? state.counts.reduce((a, b) => a + b, 0) : 0;
-  const top = closed ? Math.max(...state.counts) : -1;
   const answers = q.answers.map((a, i) => {
     const count = closed ? state.counts[i] : 0;
     return el(
       "div",
-      { class: `answer panel ${closed && count === top && top > 0 ? "top" : ""}` },
+      { class: `answer panel ${closed && i === state.correct ? "correct" : ""}` },
       closed ? el("div", { class: "bar", style: `width: ${total ? (100 * count) / total : 0}%` }) : null,
       el("span", { class: "letter" }, "ABCD"[i]),
       a.image ? el("img", { src: `/static/img/${a.image}`, alt: "", class: imageClass(a.image) }) : null,
@@ -194,8 +186,9 @@ function questionView() {
     );
   });
   const answered = state.players.filter((p) => p.answered).length;
+  const right = closed ? state.counts[state.correct] : 0;
   const status = closed
-    ? el("div", { class: "status muted" }, "Ecco come ha risposto la sala.")
+    ? el("div", { class: "status" }, el("span", { class: "big" }, `${right}/${state.players.length}`), " hanno risposto giusto")
     : el(
         "div",
         { class: "status" },
@@ -206,7 +199,7 @@ function questionView() {
   return el(
     "div",
     {},
-    el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`, status), // on top: always in view
+    el("div", { class: "qhead" }, `Domanda ${q.index + 1}/${q.total}`, energyBar(q.index, q.total), status), // on top: always in view
     el("div", { class: "qtext" }, q.text),
     el(
       "div",
@@ -217,47 +210,54 @@ function questionView() {
   );
 }
 
-function revealView() {
+function podiumView() {
   const slide = state.slide;
   const category = categoryOf(state.categories, slide.category);
   const color = colorOf(state.categories, slide.category);
-  const body =
-    slide.kind === "category"
-      ? el(
-          "div",
-          { class: "catslide" },
-          el("div", { style: "display: inline-block" }, avatar(category, 220)),
-          el("h2", { style: `color: ${color}` }, `${category.emoji} ${category.name}`),
-          el("p", {}, category.description),
-          el("p", { class: "dot muted" }, `${slide.members} ${slide.members === 1 ? "viaggiatore" : "viaggiatori"}`),
-        )
-      : playerCard(slide.card, state.categories);
+  const position = state.categories.indexOf(category) + 1;
   return el(
     "div",
     { style: "flex: 1; display: flex; flex-direction: column" },
-    el("div", { class: "slide" }, body),
+    el(
+      "div",
+      { class: "slide" },
+      el(
+        "div",
+        { class: "podium" },
+        el("div", { class: "placeno" }, `${place(position)} posto`),
+        el("div", { style: "display: inline-block; margin-top: 1rem" }, avatar(category, 200)),
+        el("h2", { style: `color: ${color}` }, `${category.emoji} ${category.name}`),
+        el(
+          "div",
+          { class: "names" },
+          slide.players.map((p) => el("div", {}, p.name, el("span", {}, `${p.score}/${p.total}`))),
+        ),
+      ),
+    ),
     el("div", { class: "progress" }, `${slide.index + 1} / ${slide.total}`),
   );
 }
 
-function summaryView() {
-  const columns = state.summary
-    .filter((group) => group.members.length)
-    .map((group) => {
-      const category = categoryOf(state.categories, group.category);
-      const color = colorOf(state.categories, group.category);
-      return el(
-        "div",
-        { class: "column panel", style: `border-top-color: ${color}` },
-        el("h3", { style: `color: ${color}` }, avatar(category, 48), `${category.emoji} ${category.name}`),
-        el("ol", {}, group.members.map((m) => el("li", {}, m.name, el("span", {}, String(m.rating))))),
-      );
-    });
+function leaderboardView() {
+  const rows = state.leaderboard.map((r) => {
+    const category = categoryOf(state.categories, r.category);
+    const color = colorOf(state.categories, r.category);
+    return el(
+      "div",
+      { class: "row panel", style: `border-left-color: ${color}` },
+      el("span", { class: "pos" }, place(r.position)),
+      avatar(category, 36),
+      el("span", { class: "name" }, r.name),
+      el("span", { class: "tier", style: `color: ${color}` }, `${category.emoji} ${category.name}`),
+      el("span", { class: "score" }, `${r.score}/${r.total}`),
+    );
+  });
   return el(
     "div",
     {},
-    el("h2", { style: "font-size: 2.4rem; margin-top: 0" }, "Il viaggio è finito!"),
-    el("div", { class: "summary" }, columns),
+    el("h2", { style: "font-size: 2.2rem; margin: 0 0 1rem" }, "Classifica finale"),
+    // Read top to bottom: one column for a small room, two (filled column by column) above.
+    el("div", { class: `board ${rows.length > BOARD_ROWS ? "two" : ""}`, style: `grid-template-rows: repeat(${rows.length > BOARD_ROWS ? Math.ceil(rows.length / 2) : rows.length}, auto)` }, rows),
     state.results_file ? el("div", { class: "file" }, `Risultati salvati in ${state.results_file}`) : null,
   );
 }

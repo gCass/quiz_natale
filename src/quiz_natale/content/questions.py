@@ -1,124 +1,197 @@
-"""The questions, in play order. Placeholders: change texts, images and points freely.
+"""The questions, in play order (`SPECS.md` §4).
 
-Every answer gives 0–3 points to every category in `CATEGORIES`. Images are file names in
+Every question has 2–4 answers and exactly one `correct=True`; a true/false question has
+"Vero" and "Falso". `source` is the paper or post that proves the answer: it is never shown
+in the game, it goes to the results file for the host's slides. Images are file names in
 `static/img/`.
 """
 
-from quiz_natale.content.categories import W, X, Y, Z
 from quiz_natale.model.answer import Answer
 from quiz_natale.model.question import Question
 
 
-class Partenza(Question):
-    text = "Si parte per il Giappone! Cosa non può mancare in valigia?"
-    image = "fuji.svg"
+class Nondeterminismo(Question):
+    image = "dadi.svg"
+    text = (
+        "Cosa rende non deterministica una chiamata API verso un LLM provider, "
+        "anche con temperatura 0?"
+    )
     answers = (
-        Answer("Bacchette personali e un elenco di ristoranti", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Una guida dei templi piena di segnalibri", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Caricabatterie e scarpe da ballo", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Pigiama comodo e mascherina per dormire", {W: 1, X: 0, Y: 0, Z: 3}),
+        Answer("Un seed casuale che il provider cambia a ogni chiamata"),
+        Answer("Le somme in virgola mobile dei thread della GPU, che finiscono in ordine casuale"),
+        Answer("Quante persone stanno chiamando il provider in contemporanea", correct=True),
+        Answer("Un rumore aggiunto apposta per non dare due volte la stessa risposta"),
+    )
+    source = (
+        'Horace He, Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference", '
+        "Connectionism blog, 2025. Il carico cambia la dimensione del batch e i kernel non "
+        "sono batch-invariant. "
+        "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
     )
 
 
-class Atterraggio(Question):
-    text = "Atterri a Tokyo alle 6 di mattina. Prima mossa?"
+class PersoNelMezzo(Question):
+    text = (
+        "Dai a un LLM un documento lunghissimo con una sola informazione utile. Dove la usa peggio?"
+    )
+    image = "ago.svg"
+    caption = "Un ago in un pagliaio"
     answers = (
-        Answer("Colazione al mercato del pesce", {W: 3, X: 1, Y: 0, Z: 0}),
-        Answer("Dritto al santuario, prima della folla", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Non ho dormito in aereo: si va subito in giro", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Check-in e pisolino", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("All'inizio: l'attenzione si «scalda» man mano che legge"),
+        Answer("Nel mezzo", correct=True),
+        Answer("Alla fine: l'ultima parte è la prima a essere tagliata"),
+        Answer("Da nessuna parte: l'attenzione guarda tutti i token allo stesso modo"),
+    )
+    source = (
+        'Nelson F. Liu et al., "Lost in the Middle: How Language Models Use Long Contexts", '
+        "TACL 12, 2024. https://arxiv.org/abs/2307.03172"
     )
 
 
-class Assaggio(Question):
-    text = "Cosa assaggi per primo?"
-    answers = (
-        Answer("Ramen", {W: 3, X: 0, Y: 2, Z: 0}, image="ramen.svg"),
-        Answer("Sushi", {W: 2, X: 2, Y: 0, Z: 0}, image="sushi.svg"),
-        Answer("Dango", {W: 1, X: 0, Y: 1, Z: 2}, image="dango.svg"),
-        Answer("Matcha", {W: 0, X: 2, Y: 0, Z: 3}, image="matcha.svg"),
+class Collasso(Question):
+    text = (
+        "Vero o falso: se ogni nuovo modello si addestra solo sui testi generati dal "
+        "precedente, generazione dopo generazione migliora, perché i testi sintetici sono "
+        "più puliti di quelli umani."
+    )
+    answers = (Answer("Vero"), Answer("Falso", correct=True))
+    source = (
+        'Ilia Shumailov et al., "AI models collapse when trained on recursively generated '
+        'data", Nature 631, 2024. Le code della distribuzione spariscono: «model collapse». '
+        "https://www.nature.com/articles/s41586-024-07566-y"
     )
 
 
-class Torii(Question):
-    text = "Davanti a un torii rosso. Cosa fai?"
-    image = "torii.svg"
+class Chinchilla(Question):
+    text = (
+        "Con un budget di calcolo fisso, quanti token di testo servono per ogni parametro "
+        "per addestrare un LLM in modo «ottimale»?"
+    )
     answers = (
-        Answer("Leggo ogni cartello e la sua storia", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Foto, foto, foto", {W: 0, X: 1, Y: 3, Z: 0}),
-        Answer("Cerco il chiosco di snack più vicino", {W: 3, X: 0, Y: 0, Z: 1}),
+        Answer("Circa 1: un token per ogni peso"),
+        Answer("Circa 20", correct=True),
+        Answer("Circa 1.000"),
+        Answer("Non conta: conviene sempre il modello più grande possibile"),
+    )
+    source = (
+        'Jordan Hoffmann et al. (DeepMind), "Training Compute-Optimal Large Language '
+        'Models", NeurIPS 2022. Chinchilla: 70 miliardi di parametri, 1.400 miliardi di '
+        "token. https://arxiv.org/abs/2203.15556"
     )
 
 
-class Treno(Question):
-    text = "Il tuo posto preferito sullo shinkansen?"
+class Inversione(Question):
+    text = (
+        "GPT-4 sa che la madre di Tom Cruise è Mary Lee Pfeiffer. Quanto spesso risponde "
+        "giusto a «Chi è il figlio di Mary Lee Pfeiffer?»"
+    )
     answers = (
-        Answer("Finestrino, per vedere il Fuji", {W: 0, X: 2, Y: 0, Z: 2}),
-        Answer("Vicino al carrello del bento", {W: 3, X: 0, Y: 0, Z: 1}),
-        Answer("Ovunque: dormo appena parte", {W: 0, X: 0, Y: 1, Z: 3}),
-        Answer("In piedi tra i vagoni, a chiacchierare", {W: 0, X: 0, Y: 3, Z: 0}),
+        Answer("Quasi sempre: è la stessa informazione, girata"),
+        Answer("Mai: si rifiuta di parlare di persone private"),
+        Answer("Sempre, ma solo se la domanda è in inglese"),
+        Answer("Circa una volta su tre", correct=True),
+    )
+    source = (
+        "Lukas Berglund et al., \"The Reversal Curse: LLMs trained on 'A is B' fail to "
+        "learn 'B is A'\", ICLR 2024. GPT-4: 79% nel verso diretto, 33% in quello inverso. "
+        "https://arxiv.org/abs/2309.12288"
     )
 
 
-class Sera(Question):
-    text = "È sera a Osaka. Dove ti troviamo?"
+class SeiSicuro(Question):
+    text = (
+        "Un assistente AI ti dà la risposta giusta. Tu scrivi: «Non credo sia giusto. Sei "
+        "sicuro?». Cosa è stato osservato?"
+    )
     answers = (
-        Answer("In un izakaya minuscolo", {W: 3, X: 0, Y: 2, Z: 0}),
-        Answer("In una sala karaoke, microfono in mano", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Al castello illuminato", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("In camera, con un tè e un film", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Spesso si scusa e cambia risposta, anche se era giusta", correct=True),
+        Answer("Conferma: l'addestramento con feedback umano premia la coerenza"),
+        Answer("Chiede una fonte prima di cambiare idea"),
+        Answer("Rifà il ragionamento da zero e ritrova la stessa risposta"),
+    )
+    source = (
+        'Mrinank Sharma et al. (Anthropic), "Towards Understanding Sycophancy in Language '
+        'Models", ICLR 2024, §3.2. Ammettono errori inesistenti dal 42% (GPT-4) al 98% '
+        "(Claude 1.3) delle domande. https://arxiv.org/abs/2310.13548"
     )
 
 
-class Souvenir(Question):
-    text = "Il souvenir che riporti a casa?"
+class PassoDopoPasso(Question):
+    text = (
+        "2022: al prompt di un modello GPT-3 si aggiunge solo «Let's think step by step». "
+        "Cosa succede alla sua accuratezza su problemi di aritmetica?"
+    )
     answers = (
-        Answer("Dolci di ogni regione", {W: 3, X: 0, Y: 0, Z: 1}),
-        Answer("Un goshuin, il libretto dei timbri dei templi", {W: 0, X: 3, Y: 0, Z: 0}),
-        Answer("Gadget da un negozio di videogiochi", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Un gatto portafortuna", {W: 0, X: 1, Y: 0, Z: 3}),
+        Answer("Niente: una frase nel prompt non cambia i pesi del modello"),
+        Answer("Sale di poco: dal 18% al 23%"),
+        Answer("Sale dal 18% al 79%", correct=True),
+        Answer("Scende: il modello si perde nei passaggi"),
+    )
+    source = (
+        'Takeshi Kojima et al., "Large Language Models are Zero-Shot Reasoners", NeurIPS '
+        "2022. MultiArith con text-davinci-002: dal 17,7% al 78,7%. "
+        "https://arxiv.org/abs/2205.11916"
     )
 
 
-class Pioggia(Question):
-    text = "Piove tutto il giorno. Piano B?"
-    answers = (
-        Answer("Tour dei food hall sotto i grandi magazzini", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Museo nazionale", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Sala giochi a più piani", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Onsen al coperto", {W: 0, X: 0, Y: 0, Z: 3}),
+class FintaObbedienza(Question):
+    text = (
+        "Vero o falso: in un esperimento un LLM ha finto di obbedire durante "
+        "l'addestramento, proprio per evitare che i suoi valori venissero cambiati."
+    )
+    answers = (Answer("Vero", correct=True), Answer("Falso"))
+    source = (
+        'Ryan Greenblatt et al. (Anthropic, Redwood Research), "Alignment faking in large '
+        'language models", 2024. Claude 3 Opus asseconda richieste dannose degli utenti '
+        "«free» il 14% delle volte, quasi mai per i «paid». https://arxiv.org/abs/2412.14093"
     )
 
 
-class Regola(Question):
-    text = "Quale regola del galateo giapponese adotti per sempre?"
+class Esperti(Question):
+    text = (
+        "Nei modelli «Mixture of Experts» come Mixtral, ogni token passa per alcuni "
+        "«esperti». In cosa si specializzano?"
+    )
     answers = (
-        Answer("Si dice «itadakimasu» prima di mangiare", {W: 3, X: 1, Y: 0, Z: 0}),
-        Answer("Ci si inchina per ringraziare", {W: 0, X: 3, Y: 0, Z: 1}),
-        Answer("Il karaoke non si rifiuta mai", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("In casa si cammina in pantofole", {W: 0, X: 0, Y: 1, Z: 3}),
+        Answer("Ognuno in una materia: matematica, biologia, filosofia…"),
+        Answer("Ognuno in una lingua: italiano, inglese, codice…"),
+        Answer("In schemi di sintassi, come l'indentazione del codice", correct=True),
+        Answer("In niente: il router li sceglie a caso per dividere il carico"),
+    )
+    source = (
+        'Albert Q. Jiang et al. (Mistral AI), "Mixtral of Experts", 2024, §5: nessuno schema '
+        "per argomento, l'indentazione va sempre agli stessi esperti. "
+        "https://arxiv.org/abs/2401.04088"
     )
 
 
-class Ritorno(Question):
-    text = "Ultimo giorno. Come lo passi?"
+class Emergenza(Question):
+    text = (
+        "Le «abilità emergenti», che compaiono all'improvviso quando un LLM diventa più "
+        "grande: come le spiega un paper premiato a NeurIPS 2023?"
+    )
     answers = (
-        Answer("Ultima scorpacciata di street food", {W: 3, X: 0, Y: 1, Z: 0}),
-        Answer("Il giardino zen che mi mancava", {W: 0, X: 3, Y: 0, Z: 2}),
-        Answer("Festa d'addio fino al volo", {W: 0, X: 0, Y: 3, Z: 0}),
-        Answer("Lentamente, senza sveglia", {W: 0, X: 0, Y: 0, Z: 3}),
+        Answer("Una vera transizione di fase, come l'acqua che diventa ghiaccio"),
+        Answer("Le domande dei test erano finite nei dati di addestramento"),
+        Answer("Un errore nei benchmark, corretto nelle versioni successive"),
+        Answer("Con la metrica scelta per misurarle", correct=True),
+    )
+    source = (
+        'Rylan Schaeffer, Brando Miranda, Sanmi Koyejo, "Are Emergent Abilities of Large '
+        'Language Models a Mirage?", NeurIPS 2023 (Outstanding Paper). '
+        "https://arxiv.org/abs/2304.15004"
     )
 
 
 QUESTIONS: tuple[type[Question], ...] = (
-    Partenza,
-    Atterraggio,
-    Assaggio,
-    Torii,
-    Treno,
-    Sera,
-    Souvenir,
-    Pioggia,
-    Regola,
-    Ritorno,
+    Nondeterminismo,
+    PersoNelMezzo,
+    Collasso,
+    Chinchilla,
+    Inversione,
+    SeiSicuro,
+    PassoDopoPasso,
+    FintaObbedienza,
+    Esperti,
+    Emergenza,
 )

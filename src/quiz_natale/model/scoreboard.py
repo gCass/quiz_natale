@@ -1,117 +1,59 @@
 from collections.abc import Mapping, Sequence
-from fractions import Fraction
+from itertools import groupby
 
 from quiz_natale.model.category import Category
 from quiz_natale.model.player_result import PlayerResult
 from quiz_natale.model.question import Question
 from quiz_natale.model.results import Results
 
+PODIUM = 3  # podium places, and the most players on the podium
+
 
 class Scoreboard:
-    """Turns answers into scores, ratings, categories and ranks (`SPECS.md` §5)."""
+    """Turns answers into scores, positions and tiers (`SPECS.md` §5).
+
+    The first `PODIUM` categories are the podium places (1st, 2nd, 3rd); the others are
+    the groups after the podium, best first.
+    """
 
     def __init__(
         self, questions: Sequence[type[Question]], categories: Sequence[type[Category]]
     ) -> None:
+        if len(categories) <= PODIUM:
+            raise ValueError(f"needs {PODIUM} podium tiers and at least one group")
         self.questions = questions
-        self.names = [category.name for category in categories]
-        self.order = {name: i for i, name in enumerate(self.names)}
-        self.seats = {category.name: category.seats for category in categories}
+        self.podium = [category.name for category in categories[:PODIUM]]
+        self.groups = [category.name for category in categories[PODIUM:]]
 
-    def max_scores(self) -> dict[str, int]:
-        """The highest score each category can reach: the best answer of every question."""
-        return {
-            name: sum(
-                max(_points(answer.points, name) for answer in question.answers)
-                for question in self.questions
-            )
-            for name in self.names
-        }
-
-    def scores(self, answers: Mapping[int, int]) -> dict[str, int]:
-        """A player's score per category, from their answers (question → answer index)."""
-        totals = dict.fromkeys(self.names, 0)
-        for question_index, answer_index in answers.items():
-            answer = self.questions[question_index].answers[answer_index]
-            for name in self.names:
-                totals[name] += _points(answer.points, name)
-        return totals
-
-    def shares(self, scores: Mapping[str, int]) -> dict[str, Fraction]:
-        """Each score as an exact share of what the category can reach (0 when it can't)."""
-        maxima = self.max_scores()
-        return {
-            name: Fraction(score, maxima[name]) if maxima[name] else Fraction(0)
-            for name, score in scores.items()
-        }
+    def score(self, answers: Mapping[int, int]) -> int:
+        """Correct answers among a player's answers (question → answer index)."""
+        return sum(self.questions[q].correct() == a for q, a in answers.items())
 
     def results(self, answers: Mapping[str, Mapping[int, int]]) -> Results:
         """Everyone's result. `answers` maps each player name to their answers.
 
-        Assignment and ranking use the share of the maximum (the rating before rounding),
-        so the category on a card is always the highest axis of its radar (0003 §1).
+        Competition ranking, ties never broken (0006 §3). Tied groups join the podium from
+        the top while it holds at most `PODIUM` players; the first group always does
+        (0006 §4). The rest are split by position into the groups, tied players together.
         """
-        scores = {player: self.scores(given) for player, given in answers.items()}
-        shares = {player: self.shares(score) for player, score in scores.items()}
-        members = self._assign(shares)
+        scores = {player: self.score(given) for player, given in answers.items()}
+        order = sorted(scores, key=lambda p: (-scores[p], p.casefold()))
+        ties = [list(group) for _, group in groupby(order, key=lambda p: scores[p])]
+        on_podium = 0
+        for group in ties:
+            if on_podium and on_podium + len(group) > PODIUM:
+                break
+            on_podium += len(group)
+        rest = len(order) - on_podium
         players: dict[str, PlayerResult] = {}
-        for category, names in members.items():
-            names.sort(
-                key=lambda p: (-shares[p][category], -_gap(shares[p], category), p.casefold())
+        position = 1
+        for group in ties:
+            category = (
+                self.podium[position - 1]
+                if position <= on_podium
+                else self.groups[len(self.groups) * (position - 1 - on_podium) // rest]
             )
-            for rank, player in enumerate(names, start=1):
-                ratings = {name: round(100 * share) for name, share in shares[player].items()}
-                players[player] = PlayerResult(
-                    name=player,
-                    scores=scores[player],
-                    ratings=ratings,
-                    category=category,
-                    rank=rank,
-                    members=len(names),
-                    gap=_gap(ratings, category),
-                )
-        return Results(players=players, categories=members)
-
-    def _assign(self, shares: Mapping[str, Mapping[str, Fraction]]) -> dict[str, list[str]]:
-        """One player at a time, the most affine first (0005 §1).
-
-        Each step looks at every unplaced player's best share among the categories that
-        still have seats, and places the highest; at equal shares a player with a single
-        best category goes first, then by name. A tied player goes to the tied category with
-        the fewest members, then to the one declared first. When every seat is taken, the
-        rest go to their best category anyway.
-        """
-        members: dict[str, list[str]] = {name: [] for name in self.names}
-        waiting = set(shares)
-        while waiting:
-            choices = [n for n in self.names if self._has_room(n, members)] or self.names
-            tops: dict[str, list[str]] = {}
-            for player in waiting:
-                best = max(shares[player][name] for name in choices)
-                tops[player] = [name for name in choices if shares[player][name] == best]
-            player = min(
-                waiting,
-                key=lambda p: (
-                    -shares[p][tops[p][0]],
-                    len(tops[p]) > 1,
-                    p.casefold(),
-                ),
-            )
-            target = min(tops[player], key=lambda name: (len(members[name]), self.order[name]))
-            members[target].append(player)
-            waiting.remove(player)
-        return members
-
-    def _has_room(self, name: str, members: Mapping[str, list[str]]) -> bool:
-        seats = self.seats[name]
-        return seats is None or len(members[name]) < seats
-
-
-def _points(points: Mapping[type[Category], int], name: str) -> int:
-    return next((value for category, value in points.items() if category.name == name), 0)
-
-
-def _gap[T: (int, Fraction)](values: Mapping[str, T], category: str) -> T:
-    """How far the player's value in `category` is above their best other category."""
-    others = [value for name, value in values.items() if name != category]
-    return values[category] - max(others) if others else values[category]
+            for name in group:
+                players[name] = PlayerResult(name, scores[name], position, category)
+            position += len(group)
+        return Results(players)

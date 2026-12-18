@@ -1,10 +1,11 @@
 import unittest
 
 from quiz_natale.content.categories import CATEGORIES
+from quiz_natale.model.scoreboard import PODIUM
 
 
 class TestCategories(unittest.TestCase):
-    """Checks for hand-editing mistakes in the categories."""
+    """Checks for hand-editing mistakes in the tiers."""
 
     def test_names_are_unique(self) -> None:
         names = [c.name for c in CATEGORIES]
@@ -18,7 +19,5 @@ class TestCategories(unittest.TestCase):
                 used = set("".join(rows)) - {"."}
                 self.assertLessEqual(used, set(category.palette))
 
-    def test_seats_are_positive_or_unlimited(self) -> None:
-        for category in CATEGORIES:
-            with self.subTest(category.name):
-                self.assertTrue(category.seats is None or category.seats > 0)
+    def test_more_tiers_than_podium_places(self) -> None:
+        self.assertGreater(len(CATEGORIES), PODIUM)

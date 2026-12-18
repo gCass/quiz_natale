@@ -7,7 +7,7 @@ Run it on the host (host commands count only from localhost):
     uv run python simulate.py --players 30 --lazy 2   # 2 more phones that never read
 
 It joins N players, answers every question at random (fixed seed), drives the TV through
-the reveal, and checks the results file. With `--stop-at` it stops as soon as the game
+the podium to the leaderboard, and checks the results file and every phone's result. With `--stop-at` it stops as soon as the game
 reaches that phase, so the pages can be looked at in that state. With `--lazy` some phones
 join and then never read, like a browser left in the background: the game must still finish.
 (On localhost the kernel buffers a whole game, so the server's 2 s send timeout rarely
@@ -146,6 +146,7 @@ async def main() -> int:
             return await finish(tv, phones, "open")
         state = await command(tv, "advance")
         assert sum(state["counts"]) == len(phones), state["counts"]
+        assert 0 <= state["correct"] < len(question["answers"]), state["correct"]
         if args.stop_at == "closed":
             return await finish(tv, phones, "closed")
         state = await command(tv, "advance")
@@ -158,16 +159,17 @@ async def main() -> int:
         shown += 1
 
     assert state["phase"] == "summary", state["phase"]
-    members = sum(len(group["members"]) for group in state["summary"])
-    assert members == everyone, (members, everyone)
+    board = state["leaderboard"]
+    assert len(board) == everyone, (len(board), everyone)
+    assert [r["position"] for r in board] == sorted(r["position"] for r in board), board
     path = Path(state["results_file"])
     report = json.loads(path.read_text())
-    assert set(names) <= {p["name"] for p in report["players"]}
-    for phone in phones:  # every phone ends on its own card
-        await phone.wait_for("player_state", 0, lambda m: m["card"] is not None)
+    assert set(names) <= {p["name"] for p in report["leaderboard"]}
+    for phone in phones:  # every phone ends on its own result
+        await phone.wait_for("player_state", 0, lambda m: m["result"] is not None)
     print(f"OK: {len(names)} players, {len(lazy)} lazy, results in {path}")
-    for group in state["summary"]:
-        print(f"  {group['category']}: {', '.join(m['name'] for m in group['members'])}")
+    for r in board:
+        print(f"  {r['position']:>2}. {r['name']:<10} {r['score']}/{r['total']}  {r['category']}")
     return await finish(tv, phones, "summary")
 
 

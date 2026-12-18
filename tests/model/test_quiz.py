@@ -1,24 +1,24 @@
 import unittest
 
-from sample_quiz import CATEGORIES, QUESTIONS
+from sample_quiz import CATEGORIES, QUESTIONS, answers_scoring
 
 from quiz_natale.model.quiz import Quiz
 from quiz_natale.model.quiz_error import QuizError
-from quiz_natale.model.slide import Slide
 
 
 class TestQuiz(unittest.TestCase):
     def setUp(self) -> None:
         self.quiz = Quiz(QUESTIONS, CATEGORIES)
 
-    def play(self, answers: dict[str, list[int]]) -> None:
-        """Join everyone, answer every question, and stop at the start of the reveal."""
-        for name in answers:
+    def play(self, scores: dict[str, int]) -> None:
+        """Join everyone, answer every question to reach these scores, and stop at the
+        start of the reveal."""
+        for name in scores:
             self.quiz.join(name, f"t-{name}")
         self.quiz.start()
         for q in range(len(QUESTIONS)):
-            for name, picks in answers.items():
-                self.quiz.answer(f"t-{name}", q, picks[q])
+            for name, score in scores.items():
+                self.quiz.answer(f"t-{name}", q, answers_scoring(score)[q])
             self.quiz.advance()  # close
             self.quiz.advance()  # next question, or results
 
@@ -49,7 +49,7 @@ class TestQuiz(unittest.TestCase):
         self.assertIn("Late", self.quiz.players)
 
     def test_join_refused_after_the_questions(self) -> None:
-        self.play({"Ann": [0, 0]})
+        self.play({"Ann": 4})
         with self.assertRaisesRegex(QuizError, "finita"):
             self.quiz.join("Late", "t2")
 
@@ -122,25 +122,16 @@ class TestQuiz(unittest.TestCase):
             steps.append((self.quiz.phase, self.quiz.question))
         self.assertEqual(steps, [("closed", 0), ("open", 1), ("closed", 1)])
 
-    def test_advance_after_the_last_question_starts_the_reveal(self) -> None:
-        # Ann and Bob in A (Bob stronger), Cat in B, nobody in C.
-        self.play({"Ann": [0, 1], "Bob": [0, 0], "Cat": [1, 0]})
+    def test_advance_after_the_last_question_reveals_the_podium_3rd_to_1st(self) -> None:
+        self.play({"Ann": 4, "Bob": 4, "Cat": 2, "Dan": 0})
         self.assertEqual(self.quiz.phase, "reveal")
         assert self.quiz.results is not None
-        self.assertEqual(self.quiz.results.categories["A"], ["Bob", "Ann"])
-        self.assertEqual(
-            self.quiz.slides,
-            [
-                Slide("category", "A"),
-                Slide("player", "A", "Ann"),
-                Slide("player", "A", "Bob"),
-                Slide("category", "B"),
-                Slide("player", "B", "Cat"),
-            ],
-        )
+        self.assertEqual(list(self.quiz.results.players), ["Ann", "Bob", "Cat", "Dan"])
+        self.assertEqual(self.quiz.slides, ["Bronze", "Gold"])  # nobody 2nd
 
     def test_advance_moves_the_reveal_then_ends(self) -> None:
-        self.play({"Ann": [0, 0]})
+        self.play({"Ann": 4, "Bob": 3})
+        self.assertEqual((self.quiz.phase, self.quiz.slides), ("reveal", ["Silver", "Gold"]))
         self.quiz.advance()
         self.assertEqual((self.quiz.phase, self.quiz.slide), ("reveal", 1))
         self.quiz.advance()
@@ -149,7 +140,7 @@ class TestQuiz(unittest.TestCase):
         self.assertEqual(self.quiz.phase, "summary")
 
     def test_new_game_keeps_players_and_clears_answers(self) -> None:
-        self.play({"Ann": [0, 0]})
+        self.play({"Ann": 4})
         self.quiz.new_game()
         self.assertEqual(self.quiz.phase, "lobby")
         self.assertEqual(self.quiz.players["Ann"].answers, {})
@@ -165,30 +156,28 @@ class TestQuiz(unittest.TestCase):
         self.assertEqual(self.quiz.counts(), [0, 0, 2])
         self.assertEqual(self.quiz.missing(), ["Cat"])
 
-    def test_revealed_follows_the_slides(self) -> None:
-        self.play({"Ann": [0, 1], "Bob": [0, 0]})
-        self.assertFalse(self.quiz.revealed("Ann"))  # category slide
-        self.quiz.advance()
-        self.assertTrue(self.quiz.revealed("Ann"))
-        self.assertFalse(self.quiz.revealed("Bob"))
-        self.quiz.advance()
-        self.quiz.advance()
-        self.assertEqual(self.quiz.phase, "summary")
-        self.assertTrue(self.quiz.revealed("Bob"))
-
-    def test_revealed_false_before_the_end(self) -> None:
-        self.quiz.join("Ann", "t1")
-        self.assertFalse(self.quiz.revealed("Ann"))
-
-    def test_report_holds_categories_players_and_questions(self) -> None:
-        self.play({"Ann": [0, 0]})
+    def test_report_holds_leaderboard_and_questions(self) -> None:
+        self.play({"Ann": 1, "Bob": 3})
         report = self.quiz.report()
-        self.assertEqual(report["categories"][0], {"name": "A", "members": ["Ann"]})
-        player = report["players"][0]
-        self.assertEqual((player["name"], player["category"], player["rank"]), ("Ann", "A", 1))
-        self.assertEqual(player["answers"][1], {"question": "second", "answer": "mostly A"})
         self.assertEqual(
-            report["questions"][1], {"text": "second", "answers": ["mostly A", "B and C"]}
+            [(p["name"], p["score"], p["position"], p["category"]) for p in report["leaderboard"]],
+            [("Bob", 3, 1, "Gold"), ("Ann", 1, 2, "Silver")],
+        )
+        self.assertEqual(
+            report["leaderboard"][1]["answers"][:2],
+            [
+                {"question": "first", "answer": "right", "correct": True},
+                {"question": "second", "answer": "Falso", "correct": False},
+            ],
+        )
+        self.assertEqual(
+            report["questions"][1],
+            {
+                "text": "second",
+                "answers": ["Vero", "Falso"],
+                "correct": "Vero",
+                "source": "another paper",
+            },
         )
 
     def test_report_needs_results(self) -> None:

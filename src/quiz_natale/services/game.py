@@ -167,9 +167,10 @@ class Game:
     # State
 
     def view_state(self, host: bool) -> dict[str, Any]:
-        """Everything the TV draws. Player cards appear only once revealed."""
+        """Everything the TV draws: the podium one place at a time, then the leaderboard."""
         quiz = self.quiz
         answering = quiz.phase in ("open", "closed")
+        closed = quiz.phase == "closed"
         state: dict[str, Any] = {
             "type": "view_state",
             "host": host,
@@ -185,33 +186,32 @@ class Game:
                 for name, player in quiz.players.items()
             ],
             "question": self._question() if answering else None,
-            "counts": quiz.counts() if quiz.phase == "closed" else None,
+            "counts": quiz.counts() if closed else None,
+            "correct": quiz.questions[quiz.question].correct() if closed else None,
             "missing": quiz.missing() if quiz.phase == "open" else None,
             "slide": None,
-            "summary": None,
+            "leaderboard": None,
             "results_file": str(self.results_file) if host and self.results_file else None,
         }
-        if quiz.phase == "reveal":
-            slide = quiz.slides[quiz.slide]
+        if quiz.phase == "reveal" and quiz.results is not None:
+            category = quiz.slides[quiz.slide]
             state["slide"] = {
-                **slide.to_dict(),
+                "category": category,
                 "index": quiz.slide,
                 "total": len(quiz.slides),
-                "members": len(quiz.results.categories[slide.category]) if quiz.results else 0,
-                "card": self._card(slide.player) if slide.player else None,
+                "players": [self._result(p) for p in quiz.results.members(category)],
             }
         if quiz.phase == "summary" and quiz.results is not None:
-            state["summary"] = [
-                {"category": name, "members": [self._card(p) for p in members]}
-                for name, members in quiz.results.categories.items()
-            ]
+            state["leaderboard"] = [self._result(name) for name in quiz.results.players]
         return state
 
     def player_state(self, token: str | None) -> dict[str, Any]:
-        """Everything one phone draws; `me` is None before the player joins."""
+        """Everything one phone draws; `me` is None before the player joins. The player's
+        result comes only once the leaderboard is on the TV."""
         quiz = self.quiz
         player = quiz.by_token(token) if token else None
         answering = quiz.phase in ("open", "closed")
+        closed = quiz.phase == "closed"
         state: dict[str, Any] = {
             "type": "player_state",
             "phase": quiz.phase,
@@ -219,16 +219,17 @@ class Game:
             "can_join": quiz.phase not in ("reveal", "summary"),
             "question": self._question() if answering else None,
             "my_answer": None,
-            "card": None,
+            "correct": quiz.questions[quiz.question].correct() if closed else None,
+            "result": None,
             "categories": None,
         }
         if player is None:
             return state
         state["me"] = {"name": player.name}
         state["my_answer"] = player.answers.get(quiz.question) if answering else None
-        if quiz.revealed(player.name):
-            state["card"] = self._card(player.name)
-            state["categories"] = [c.describe() for c in quiz.categories]  # to draw the card
+        if quiz.phase == "summary" and quiz.results is not None:
+            state["result"] = self._result(player.name)
+            state["categories"] = [c.describe() for c in quiz.categories]  # to draw it
         return state
 
     def _question(self) -> dict[str, Any]:
@@ -239,17 +240,13 @@ class Game:
             "total": len(quiz.questions),
         }
 
-    def _card(self, name: str) -> dict[str, Any]:
-        """A player's card: category, rating in it, ratings per category, rank."""
+    def _result(self, name: str) -> dict[str, Any]:
+        """A player's result: score out of the questions, position out of the players, tier."""
         assert self.quiz.results is not None
-        result = self.quiz.results.players[name]
         return {
-            "name": name,
-            "category": result.category,
-            "rating": result.ratings[result.category],
-            "ratings": result.ratings,
-            "rank": result.rank,
-            "members": result.members,
+            **self.quiz.results.players[name].to_dict(),
+            "total": len(self.quiz.questions),
+            "players": len(self.quiz.results.players),
         }
 
 

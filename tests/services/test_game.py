@@ -100,7 +100,7 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         await self.play_to_the_end()
         path = Path(self.dir.name) / "20261220-213005.json"
         report = json.loads(path.read_text())
-        self.assertEqual(report["players"][0]["name"], "Ann")
+        self.assertEqual(report["leaderboard"][0]["name"], "Ann")
         self.assertEqual(self.tv.last("view_state")["results_file"], str(path))
 
     async def test_host_command_advance_keeps_results_of_the_same_second(self) -> None:
@@ -205,30 +205,56 @@ class TestGame(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ann.last("player_state")["phase"], "open")
         self.assertEqual(self.tv.last("view_state")["phase"], "open")
 
-    async def test_view_state_reveal_and_summary(self) -> None:
+    async def test_view_state_closed_marks_the_correct_answer(self) -> None:
+        await self.game.add_viewer(self.tv, True)
+        page = await self.join("Ann")
+        await self.host("advance")
+        self.assertIsNone(self.tv.last("view_state")["correct"])
+        self.assertIsNone(page.last("player_state")["correct"])
+        await self.host("advance")
+        correct = QUESTIONS[0].correct()
+        self.assertEqual(self.tv.last("view_state")["correct"], correct)
+        self.assertEqual(page.last("player_state")["correct"], correct)
+
+    async def test_view_state_podium_then_leaderboard(self) -> None:
         await self.play_to_the_end()
         slide = self.tv.last("view_state")["slide"]
-        self.assertEqual((slide["kind"], slide["index"], slide["members"]), ("category", 0, 1))
+        self.assertEqual(
+            (slide["category"], slide["index"], slide["total"]), (CATEGORIES[0].name, 0, 1)
+        )
+        self.assertEqual(
+            slide["players"],
+            [
+                {
+                    "name": "Ann",
+                    "score": 0,
+                    "position": 1,
+                    "category": CATEGORIES[0].name,
+                    "total": 2,
+                    "players": 1,
+                }
+            ],
+        )
+        self.assertIsNone(self.tv.last("view_state")["leaderboard"])
         await self.host("advance")
-        card = self.tv.last("view_state")["slide"]["card"]
-        self.assertEqual((card["name"], card["rank"], card["members"]), ("Ann", 1, 1))
-        self.assertEqual(card["rating"], card["ratings"][card["category"]])
-        await self.host("advance")
-        summary = self.tv.last("view_state")["summary"]
-        self.assertEqual(sum(len(c["members"]) for c in summary), 1)
+        state = self.tv.last("view_state")
+        self.assertIsNone(state["slide"])
+        self.assertEqual([r["name"] for r in state["leaderboard"]], ["Ann"])
 
     async def test_view_state_hides_the_results_file_from_guests(self) -> None:
         await self.play_to_the_end()
         self.assertIsNone(self.game.view_state(False)["results_file"])
 
-    async def test_player_state_card_only_once_revealed(self) -> None:
+    async def test_player_state_result_only_with_the_leaderboard(self) -> None:
         page = await self.play_to_the_end()
-        self.assertIsNone(page.last("player_state")["card"])
-        self.assertFalse(page.last("player_state")["can_join"])
-        self.assertIsNone(page.last("player_state")["categories"])
+        state = page.last("player_state")
+        self.assertIsNone(state["result"])
+        self.assertIsNone(state["categories"])
+        self.assertFalse(state["can_join"])
         await self.host("advance")
-        self.assertEqual(page.last("player_state")["card"]["name"], "Ann")
-        self.assertEqual(len(page.last("player_state")["categories"]), len(CATEGORIES))
+        state = page.last("player_state")
+        self.assertEqual((state["result"]["name"], state["result"]["position"]), ("Ann", 1))
+        self.assertEqual(len(state["categories"]), len(CATEGORIES))
 
     async def test_player_state_before_joining(self) -> None:
         state = self.game.player_state(None)

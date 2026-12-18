@@ -1,120 +1,191 @@
-"""The categories players are sorted into. Placeholders: change names, texts and avatars,
-add or remove classes, and keep `CATEGORIES` in the order you want them shown.
+"""The tiers players end up in (`SPECS.md` §4–5). The first three are the podium places
+(1st, 2nd, 3rd); the others are the groups after the podium, best first. Change names,
+texts and avatars freely, keeping that order in `CATEGORIES`.
 
 Avatars are 16×16 pixel art: one character per pixel, `.` is transparent, every other
-character must be in the palette.
+character must be in the palette. Original robots drawn for this project.
 """
 
 from quiz_natale.model.category import Category
 
-INK = "#2b2522"
-RICE = "#fbf7ee"
-RED = "#c8372d"
-PINK = "#f0a5a0"
-GOLD = "#d9a82e"
-NORI = "#2f4a3a"
-ORANGE = "#e08a3c"
-GREY = "#cfc7b8"
+K = "#0b1026"
+W = "#f4f8ff"
+CYAN = "#3cdcff"
+VISOR = "#16204a"
+RED = "#e8433a"
 
 
-class W(Category):
-    name = "W"
-    description = "Segnaposto: viaggia per mangiare, conosce ogni banco del mercato."
-    emoji = "🍙"
-    palette = {"k": INK, "w": RICE, "p": PINK, "g": NORI, "s": GREY}
+class Primo(Category):
+    name = "Modello di Frontiera"
+    description = "Primo posto: ha risposto come un paper peer-reviewed."
+    emoji = "🥇"
+    palette = {"k": K, "y": "#f6c431", "o": "#b9801a", "d": VISOR, "c": CYAN, "r": RED, "w": W}
     avatar = (
-        "................",
-        ".......kk.......",
-        "......kwwk......",
-        ".....kwwwwk.....",
-        "....kwwwwwwk....",
-        "....kwwwwwwk....",
-        "...kwwkwwkwwk...",
-        "...kwpwwwwpwk...",
-        "..kwwwwkkwwwwk..",
-        "..kwwwwwwwwwwk..",
-        ".kwwwgggggggwwk.",
-        ".kwwggggggggwwk.",
-        "kwwwggggggggwwwk",
-        "kswwggggggggwwsk",
-        ".kkkkkkkkkkkkkk.",
-        "................",
+        "...k....k....k..",
+        "..kyk..kyk..kyk.",
+        "..kyyk.kyk.kyyk.",
+        "..kyyykyrykyyyk.",
+        "..kkkkkkkkkkkkk.",
+        ".kyyyyyyyyyyyyyk",
+        "kyywwyyyyyyyyyok",
+        "kyykkkkkkkkkkyok",
+        "kyykccdddddcckok",
+        "kyykccdddddcckok",
+        "kyykkkkkkkkkkyok",
+        "kyyyyyyyyyyyyyok",
+        "kyyyykkkkkkyyyok",
+        ".kyyyyyyyyyyyok.",
+        "..kooooooooook..",
+        "...kkkkkkkkkk...",
     )
 
 
-class X(Category):
-    name = "X"
-    description = "Segnaposto: templi all'alba, guida in mano, non perde un santuario."
-    emoji = "⛩️"
-    palette = {"k": INK, "r": RED, "w": RICE, "y": GOLD}
+class Secondo(Category):
+    name = "Fine-Tuned"
+    description = "Secondo posto: specializzato, preciso, a un passo dalla vetta."
+    emoji = "🥈"
+    palette = {"k": K, "s": "#d7deea", "g": "#8b97ad", "d": VISOR, "c": CYAN, "w": W}
     avatar = (
-        ".....kkkkkk.....",
-        "...kkrrrrrrkk...",
-        "..krrrrrrrrrrk..",
-        ".krrrwwwwwwrrrk.",
-        ".krrwwwwwwwwrrk.",
-        "krrwkkwwwwkkwrrk",
-        "krrwkkwwwwwwwrrk",
-        "krrwwwwkkwwwwrrk",
-        "krrrwwwwwwwwrrrk",
-        "krrrrwwwwwwrrrrk",
-        "krryrrrrrrrryrrk",
-        "krrryyrrrryyrrrk",
-        ".krrrryyyyrrrrk.",
-        ".krrrrrrrrrrrrk.",
-        "..kkrrrrrrrrkk..",
+        "..k..........k..",
+        ".kck........kck.",
+        "..k..........k..",
+        "..k..kkkkkk..k..",
+        "..kkkssssssskkk.",
+        ".ksssssssssssssk",
+        "kssswwsssssssssk",
+        "ksskkkkkkkkkksgk",
+        "ksskcdcdddcdcsgk",
+        "ksskcdcdddcdcsgk",
+        "ksskkkkkkkkkksgk",
+        "ksssssssssssssgk",
+        "ksssskkwwkkssggk",
+        ".ksssssssssssgk.",
+        "..kggggggggggk..",
+        "...kkkkkkkkkk...",
+    )
+
+
+class Terzo(Category):
+    name = "Pre-Trained"
+    description = "Terzo posto: sa un po' di tutto, e si vede."
+    emoji = "🥉"
+    palette = {"k": K, "b": "#d98a4e", "n": "#9a5a2c", "d": VISOR, "c": CYAN, "w": W, "r": RED}
+    avatar = (
+        ".......kk.......",
+        "......krrk......",
+        "......krrk......",
+        ".......kk.......",
+        ".......kk.......",
+        "...kkkkkkkkkk...",
+        "..kbbbbbbbbbbk..",
+        ".kbwwbbbbbbbbnk.",
+        ".kbkkkkkkkkkbnk.",
+        ".kbkcckddkcckbk.",
+        ".kbkkkkkkkkkbnk.",
+        ".kbbbbbbbbbbbnk.",
+        ".kbbbkwkwkwbbnk.",
+        "..kbbbbbbbbbnk..",
+        "...knnnnnnnnk...",
         "....kkkkkkkk....",
     )
 
 
-class Y(Category):
-    name = "Y"
-    description = "Segnaposto: karaoke fino all'alba, ultimo treno sempre perso."
-    emoji = "🦊"
-    palette = {"k": INK, "w": RICE, "r": RED, "o": ORANGE}
-    avatar = (
-        "..k..........k..",
-        ".kok........kok.",
-        ".kook......kook.",
-        ".kwrok....korwk.",
-        ".kwwrokkkkorwwk.",
-        "..kwwwwwwwwwwk..",
-        "..kwrrwwwwrrwk..",
-        ".kwwwkwwwwkwwwk.",
-        ".kwwwkwwwwkwwwk.",
-        ".kwwwwwwwwwwwwk.",
-        "..kwwwwwwwwwwk..",
-        "...kwwwrrwwwk...",
-        "....kwwkkwwk....",
-        ".....kwwwwk.....",
-        "......kwwk......",
-        ".......kk.......",
-    )
-
-
-class Z(Category):
-    name = "Z"
-    description = "Segnaposto: onsen, tè verde e un pisolino sul tatami."
-    emoji = "🐱"
-    palette = {"k": INK, "w": RICE, "o": ORANGE, "p": PINK, "r": RED, "y": GOLD}
+class Addestramento(Category):
+    name = "In Addestramento"
+    description = "La loss scende: la strada è quella giusta."
+    emoji = "🏋️"
+    palette = {
+        "k": K,
+        "b": "#2f7df6",
+        "n": "#1a4fb0",
+        "d": VISOR,
+        "c": CYAN,
+        "w": W,
+        "y": "#f6c431",
+    }
     avatar = (
         "................",
-        "..kk........kk..",
-        ".kook......kook.",
-        ".kwpok....kopwk.",
-        ".kwwwkkkkkkwwwk.",
-        ".kwwwwwwwwwwwwk.",
-        "kwwkkwwwwwwkkwwk",
-        "kwwwwwwwwwwwwwwk",
-        "kwwwwwwppwwwwwwk",
-        "kwwwwwkwwkwwwwwk",
-        ".kwwwwwkkwwwwwk.",
-        "..kwwwwwwwwwwk..",
-        "...krrrrrrrrk...",
-        "...kwwwyywwwk...",
-        "....kwwwwwwk....",
-        ".....kkkkkk.....",
+        "......kkkk......",
+        ".....kyyyyk.....",
+        "......kkkk......",
+        ".......kk.......",
+        "..kkkkkkkkkkkk..",
+        "..kbbbbbbbbbbk..",
+        "kkkbwbbbbbbbbkkk",
+        "kckbkkkkkkkkbkck",
+        "kckbkcckkcckbkck",
+        "kkkbkkkkkkkkbkkk",
+        "..kbbbbbbbbbnk..",
+        "..kbbkkkkkkbnk..",
+        "..kbbbbbbbbbnk..",
+        "..knnnnnnnnnnk..",
+        "..kkkkkkkkkkkk..",
     )
 
 
-CATEGORIES: tuple[type[Category], ...] = (W, X, Y, Z)
+class Overfitting(Category):
+    name = "Overfitting"
+    description = "Ha imparato a memoria le risposte sbagliate."
+    emoji = "📚"
+    palette = {
+        "k": K,
+        "g": "#5cc45a",
+        "e": "#2f8a3c",
+        "d": VISOR,
+        "w": W,
+        "c": CYAN,
+        "s": "#c9d1dc",
+    }
+    avatar = (
+        "................",
+        "..ks........sk..",
+        "..kss......ssk..",
+        "...kkkkkkkkkk...",
+        "..kggggggggggk..",
+        ".kgwgggggggggek.",
+        ".kggkkkkkkkkgek.",
+        ".kgkcdkggkdckek.",
+        ".kggkkkggkkkgek.",
+        ".kggggggggggggk.",
+        ".kgggkkkkkkggek.",
+        ".kgggksksksggek.",
+        ".kgggkkkkkkggek.",
+        "..keeeeeeeeeek..",
+        "...kkkkkkkkkk...",
+        "................",
+    )
+
+
+class Allucinazione(Category):
+    name = "Allucinazione"
+    description = "Risponde con grande sicurezza. A caso."
+    emoji = "🌀"
+    palette = {"k": K, "p": "#9b5cf6", "q": "#6a35c0", "w": W, "c": CYAN, "m": "#f45cb4"}
+    avatar = (
+        "......kkk.......",
+        ".....kmmk.......",
+        "......kk........",
+        ".....kkkkkk.....",
+        "...kkppppppkk...",
+        "..kppppppppppk..",
+        ".kpwppppppppppk.",
+        ".kpkkkkpkkkkpqk.",
+        ".kpkwckpkwckpqk.",
+        ".kpkckkpkckkpqk.",
+        ".kpkkkkpkkkkpqk.",
+        ".kppppppppppppk.",
+        "..kpppkmmkppqk..",
+        "...kqqqqqqqqk...",
+        "....kkkkkkkk....",
+        "................",
+    )
+
+
+CATEGORIES: tuple[type[Category], ...] = (
+    Primo,
+    Secondo,
+    Terzo,
+    Addestramento,
+    Overfitting,
+    Allucinazione,
+)

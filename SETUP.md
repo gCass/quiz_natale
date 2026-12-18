@@ -11,15 +11,16 @@ Wi-Fi. No internet is needed during the game.
 
 ## Edit the quiz
 
-- Categories: `src/quiz_natale/content/categories.py`. Name, description, emoji and the
-  16×16 pixel-art avatar (one character per pixel, `.` transparent, colours in `palette`).
-  `CATEGORIES` sets the order.
-- Questions: `src/quiz_natale/content/questions.py`. 2–4 answers, each giving 0–3 points to
-  **every** category. `QUESTIONS` sets the order.
+- Tiers: `src/quiz_natale/content/categories.py`. Name, description, emoji and the 16×16
+  pixel-art avatar (one character per pixel, `.` transparent, colours in `palette`).
+  `CATEGORIES` sets the order: 1st, 2nd, 3rd place, then the groups after the podium.
+- Questions: `src/quiz_natale/content/questions.py`. 2–4 answers, exactly one with
+  `correct=True` (true/false: "Vero" and "Falso"), and `source`, the paper for your slides.
+  `QUESTIONS` sets the order.
 - Images: put files in `src/quiz_natale/static/img/` and write their name in `image=`.
   Keep them small (a few hundred KB): every phone downloads them.
-- Check: `uv run pytest`. The content tests catch missing categories, points out of range
-  and missing images.
+- Check: `uv run pytest`. The content tests catch questions without exactly one correct
+  answer or without a source, and missing images.
 
 ## A few days before: test the Wi-Fi
 
@@ -39,10 +40,12 @@ Wi-Fi. No internet is needed during the game.
 2. Open `http://localhost:8765/` on the laptop and put it full screen on the TV (F11). Only
    this page, opened on `localhost`, has the host buttons.
 3. Guests scan the QR code and pick a name. Remove joke names with **×** in the lobby.
-4. **Inizia**, then **Avanti** (or Space / →) for everything: close a question, open the
-   next one, move the reveal.
-5. At the end the results are in `results/<date-time>.json`: categories with members in
-   rank order, every player's answers, scores and ratings. Use them to hand out the gifts.
+4. **Inizia**, then **Avanti** (or Space / →) for everything: close a question (the TV
+   marks the correct answer), open the next one, move the podium (3rd, 2nd, 1st) and show
+   the leaderboard. After closing a question, show its paper on your other presentation,
+   then come back to the game.
+5. At the end the results are in `results/<date-time>.json`: the leaderboard with every
+   player's answers, and the questions with their correct answer and source.
 
 ## Problems
 
